@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'src'))
 
 from app.components import (
-    inject_css, page_header, metric_card, status_badge,
+    inject_css, page_header, metric_card,
     section_title, footer, get_accent_color, get_current_theme
 )
 
@@ -40,7 +40,7 @@ page_header(
 )
 
 # ── Primary Actions Hero ─────────────────────────────────────────────────────
-hero_left, hero_right = st.columns([1.5, 1])
+hero_left, hero_right = st.columns([1.6, 1])
 with hero_left:
     st.markdown('### Automated Morph Attack Analysis & Research Governance')
     st.write(
@@ -50,13 +50,13 @@ with hero_left:
     )
     c1, c2, c3 = st.columns(3)
     with c1:
-        if st.button('Launch Face Analysis', type='primary', use_container_width=True):
+        if st.button('🚀 Launch Face Analysis', type='primary', use_container_width=True, key='hero_btn_analyze'):
             st.switch_page('pages/1_Face_Morph_Analysis.py')
     with c2:
-        if st.button('Model Benchmarks', use_container_width=True):
+        if st.button('📊 Model Benchmarks', use_container_width=True, key='hero_btn_bench'):
             st.switch_page('pages/2_Model_Comparison.py')
     with c3:
-        if st.button('Dataset Explorer', use_container_width=True):
+        if st.button('📁 Dataset Explorer', use_container_width=True, key='hero_btn_data'):
             st.switch_page('pages/4_Dataset_Explorer.py')
 
 with hero_right:
@@ -64,7 +64,7 @@ with hero_right:
         f'''<div class="panel" style="border-left: 4px solid {get_accent_color()}; padding: 1.1rem 1.25rem;">
           <div class="eyebrow" style="color:{get_accent_color()}; font-weight:700">SYSTEM OPERATIONAL STATUS</div>
           <h4 style="margin: 0.3rem 0 0.5rem 0;">v3.2 Production Research Build</h4>
-          <p style="font-size: 0.88rem; margin: 0; opacity: 0.9;">
+          <p style="font-size: 0.88rem; margin: 0; line-height: 1.6; opacity: 0.9;">
             ✅ <b>21 Models Trained & Calibrated</b><br>
             ✅ <b>46,792 Images Fully Cached (3.39 GB)</b><br>
             ✅ <b>Zero Subject Identity Leakage</b><br>
@@ -86,6 +86,118 @@ with k3:
     metric_card('TOP TEST ACCURACY', '96.49%', 'Combined SVM (ACER: 0.0680, ROC-AUC: 0.9878)', 'ok')
 with k4:
     metric_card('TOP DEEP ACCURACY', '91.58%', 'EfficientNet-B0 (ACER: 0.0987, ROC-AUC: 0.9631)', 'ok')
+
+# ── Interactive Column-Based Category Navigation ─────────────────────────────
+st.markdown('---')
+section_title('Interactive Platform Navigation', 'Explore sections divided into functional columns. Click any option to open that module.')
+
+if 'selected_section' not in st.session_state:
+    st.session_state['selected_section'] = None
+
+# Row 1: 3 Columns
+row1_col1, row1_col2, row1_col3 = st.columns(3)
+
+with row1_col1:
+    st.markdown(
+        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
+          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">🔍 1. Analyze Face</div>
+          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
+            Upload facial photographs for single-image morph attack detection or dual-image comparison against enrolled bona fide captures.
+          </p>
+        </div>''',
+        unsafe_allow_html=True
+    )
+    if st.button('Single-Image Morph Detection', use_container_width=True, key='card_nav_single'):
+        st.switch_page('pages/1_Face_Morph_Analysis.py')
+    if st.button('Dual-Image Morph Comparison', use_container_width=True, key='card_nav_dual'):
+        st.switch_page('pages/1_Face_Morph_Analysis.py')
+
+with row1_col2:
+    st.markdown(
+        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
+          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">📊 2. Explore Models</div>
+          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
+            Evaluate 21 classical, ensemble, and deep neural network models with ROC curves, DET curves, and ISO/IEC 30107-3 metrics.
+          </p>
+        </div>''',
+        unsafe_allow_html=True
+    )
+    if st.button('21-Model Comparative Benchmark', use_container_width=True, key='card_nav_benchmark'):
+        st.switch_page('pages/2_Model_Comparison.py')
+    if st.button('Model Explainability & Heatmaps', use_container_width=True, key='card_nav_explain'):
+        st.switch_page('pages/3_Explainability.py')
+    if st.button('Research Experiments & Ablations', use_container_width=True, key='card_nav_exp'):
+        st.switch_page('pages/5_Research_Experiments.py')
+
+with row1_col3:
+    st.markdown(
+        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
+          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">⚙️ 3. Understand System</div>
+          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
+            Inspect the defensive preprocessing gate, multi-scale texture extraction (LBP, HOG, GLCM), and end-to-end inference flow.
+          </p>
+        </div>''',
+        unsafe_allow_html=True
+    )
+    if st.button('System Architecture & Dataflow', use_container_width=True, key='card_nav_arch'):
+        st.switch_page('pages/how_it_works.py')
+    if st.button('Detection Methodology & Math', use_container_width=True, key='card_nav_method'):
+        st.switch_page('pages/6_Methodology.py')
+    if st.button('Technology & Feature Deep Dive', use_container_width=True, key='card_nav_tech'):
+        st.switch_page('pages/models_technology.py')
+
+st.markdown('<div style="height: 12px;"></div>', unsafe_allow_html=True)
+
+# Row 2: 3 Columns
+row2_col1, row2_col2, row2_col3 = st.columns(3)
+
+with row2_col1:
+    st.markdown(
+        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
+          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">🔬 4. Research & Evidence</div>
+          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
+            Explore the 46,792 biometric image corpus, review subject-disjoint partition graphs, and audit dataset governance.
+          </p>
+        </div>''',
+        unsafe_allow_html=True
+    )
+    if st.button('Dataset Explorer & Distributions', use_container_width=True, key='card_nav_data_exp'):
+        st.switch_page('pages/4_Dataset_Explorer.py')
+    if st.button('Dataset Specifications & Governance', use_container_width=True, key='card_nav_gov'):
+        st.switch_page('pages/datasets.py')
+
+with row2_col2:
+    st.markdown(
+        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
+          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">📚 5. Documentation</div>
+          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
+            Read comprehensive technical documentation, local reproduction instructions, and public model hub checkpoints.
+          </p>
+        </div>''',
+        unsafe_allow_html=True
+    )
+    if st.button('Technical Documentation & API', use_container_width=True, key='card_nav_docs'):
+        st.switch_page('pages/technical_documentation.py')
+    c_gh, c_hf = st.columns(2)
+    with c_gh:
+        st.link_button('GitHub Source', 'https://github.com/AniketAgarwal-aa/MorphGuard', use_container_width=True)
+    with c_hf:
+        st.link_button('Hugging Face', 'https://huggingface.co/AniketAgarwal-aa/MorphGuard-Models', use_container_width=True)
+
+with row2_col3:
+    st.markdown(
+        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
+          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">ℹ️ 6. About MorphGuard</div>
+          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
+            Learn about project origins, intended use cases, scientific limitations, and responsible biometrics governance.
+          </p>
+        </div>''',
+        unsafe_allow_html=True
+    )
+    if st.button('About Project & Mission', use_container_width=True, key='card_nav_about'):
+        st.switch_page('pages/about.py')
+    if st.button('Limitations, Privacy & GDPR', use_container_width=True, key='card_nav_limits'):
+        st.switch_page('pages/7_Limitations_And_Info.py')
 
 # ── End-to-End Processing Architecture Flowchart ──────────────────────────────
 st.markdown('---')
@@ -119,44 +231,5 @@ st.markdown(
 ''',
     unsafe_allow_html=True,
 )
-
-# ── Top Performing Architectures Snapshot ───────────────────────────────────
-st.markdown('---')
-section_title('Verified Model Benchmarks Snapshot', 'Evaluated on 285 held-out test samples with strictly zero identity leakage')
-
-col_left, col_right = st.columns([1.2, 1])
-with col_left:
-    st.markdown(
-        '''
-| Architecture | Family | Test Acc | Calibrated ACER | ROC-AUC | Status |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Combined SVM (RBF)** | Classical (6,103D) | **96.49%** | **0.0680** | **0.9878** | Active Best |
-| **HOG SVM (RBF)** | Classical (6,084D) | **96.14%** | **0.0899** | **0.9867** | Verified |
-| **Hist Gradient Boosting**| Classical (6,103D) | **96.14%** | **0.0965** | **0.9911** | Verified |
-| **Logistic Regression** | Classical (6,103D) | **96.14%** | **0.0965** | **0.9769** | Verified |
-| **Extra Trees** | Ensemble (6,103D) | **95.44%** | **0.1140** | **0.9950** | Verified |
-| **Random Forest** | Ensemble (6,103D) | **95.09%** | **0.1228** | **0.9879** | Verified |
-| **EfficientNet-B0** | Deep CNN (PyTorch) | **91.58%** | **0.0987** | **0.9631** | Active Best Deep |
-| **Voting Ensemble** | Decision Fusion | **89.12%** | **0.1535** | **0.8688** | Verified |
-| **Custom CNN** | Deep CNN (PyTorch) | **87.72%** | **0.1096** | **0.9601** | Verified |
-        '''
-    )
-
-with col_right:
-    st.markdown(
-        f'''<div class="panel">
-          <div class="eyebrow" style="color:{get_accent_color()}">METHODOLOGICAL RIGOR</div>
-          <h4 style="margin:0.25rem 0 0.5rem 0">ISO/IEC 30107-3 Standards</h4>
-          <p style="font-size:0.86rem;line-height:1.6;color:{_sub_clr}">
-            MorphGuard evaluates attack presentation classification error rate (<b>APCER</b>) and
-            bona fide presentation classification error rate (<b>BPCER</b>). The average classification error rate (<b>ACER</b>)
-            is optimized on independent validation partitions to prevent over-optimistic test claims.
-          </p>
-          <div style="background:rgba(2,132,199,0.06);border:1px solid rgba(2,132,199,0.18);border-radius:8px;padding:.6rem .8rem;font-size:0.8rem;margin-top:.6rem">
-            <b>Zero Data Leakage:</b> Connected-component subject clustering ensures no subject appears in more than one partition.
-          </div>
-        </div>''',
-        unsafe_allow_html=True
-    )
 
 footer()

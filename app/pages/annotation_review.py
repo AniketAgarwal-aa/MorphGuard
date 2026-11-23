@@ -18,7 +18,15 @@ page_header(
 
 manifest = ROOT / 'data/manifests/annotation_inventory.csv'
 if not manifest.exists():
-    st.error('Annotation inventory manifest is unavailable.')
+    st.info(
+        "🔒 **Internal Research Administration Tool**\n\n"
+        "The human-in-the-loop Annotation Review workspace requires the private biometric research inventory "
+        "(`data/manifests/annotation_inventory.csv`), which is restricted to authorized offline laboratory environments "
+        "under GDPR Article 9 data protection safeguards.\n\n"
+        "For public benchmarking and model evaluations, please explore the [Model Benchmark](2_Model_Comparison) "
+        "or [Dataset Explorer](4_Dataset_Explorer)."
+    )
+    footer()
     st.stop()
 
 # ── Review Scope Selection ────────────────────────────────────────────────────

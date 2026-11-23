@@ -141,12 +141,13 @@ with st.sidebar:
     st.markdown('### Quick Samples')
     st.caption('Load benchmark demonstration samples (100% synthetic/procedural, zero biometric exposure):')
     sample_choice = st.selectbox(
-        'Load pre-packaged sample',
+        'Load demonstration fixture',
         [
             'None (Upload your own)',
-            'Sample A: Synthetic Genuine Demonstration',
-            'Sample B: Synthetic Morphed Demonstration'
-        ]
+            'Synthetic Demo A (Procedural Face Geometry)',
+            'Synthetic Demo B (Procedural Blend Artifacts)'
+        ],
+        help='Synthetic procedural fixtures allow interface and feature extraction testing without exposing human biometric captures.'
     )
 
 # ── Mode Selection Tabs ────────────────────────────────────────────────────────
@@ -201,13 +202,13 @@ with tab_single:
         target_source = uploaded_file
         source_name = uploaded_file.name
         source_bytes = uploaded_file.getvalue()
-    elif sample_choice == 'Sample A: Synthetic Genuine Demonstration':
+    elif 'Demo A' in sample_choice:
         sample_path = ROOT / 'app/assets/demo_samples/sample_a_synthetic_genuine.png'
         if sample_path.exists():
             target_source = sample_path
             source_name = sample_path.name
             source_bytes = sample_path.read_bytes()
-    elif sample_choice == 'Sample B: Synthetic Morphed Demonstration':
+    elif 'Demo B' in sample_choice:
         sample_path = ROOT / 'app/assets/demo_samples/sample_b_synthetic_morph.png'
         if sample_path.exists():
             target_source = sample_path
@@ -446,10 +447,34 @@ with tab_single:
             explanation = analysis_result.get('explanation', '')
             
             is_morphed = cur_state == 'MORPHED'
-            badge_color = '#ef4444' if is_morphed else '#10b981'
-            badge_icon = '🚨' if is_morphed else '✅'
-            classification_title = 'MORPHED' if is_morphed else 'GENUINE'
-            classification_sub = 'Potential Morph Attack' if is_morphed else 'Bona Fide Biometric'
+            quality_data = analysis_result.get('quality', {})
+            quality_pass = quality_data.get('suitable', True)
+
+            if not quality_pass and is_morphed:
+                classification_title = 'FLAGGED / QUALITY DEGRADED'
+                classification_sub = 'Potential Anomaly / Non-Standard Capture'
+                badge_color = '#f59e0b'
+                badge_icon = '⚠️'
+            elif is_morphed:
+                classification_title = 'MORPHED'
+                classification_sub = 'Potential Morph Attack'
+                badge_color = '#ef4444'
+                badge_icon = '🚨'
+            else:
+                classification_title = 'GENUINE'
+                classification_sub = 'Bona Fide Biometric'
+                badge_color = '#10b981'
+                badge_icon = '✅'
+
+            if not quality_pass:
+                warn_text = ' · '.join(quality_data.get('warnings', ['Quality checks flagged']))
+                st.warning(
+                    f"⚠️ **Domain & Quality Notice:** The input image triggered quality warnings ({warn_text}). "
+                    "MorphGuard models were calibrated on standardized ICAO Doc 9303 / ISO/IEC 19794-5 passport portrait conditions. "
+                    "Webcams, casual selfies, and lossy compression artifacts contain high-frequency noise that can shift "
+                    f"texture features across the calibrated threshold (τ* = {applied_thresh:.4f}). "
+                    "Results on unconstrained images should be verified under controlled studio capture conditions."
+                )
 
             st.markdown(
                 f'''<div class="panel" style="border-left:5px solid {badge_color};padding:1.2rem">

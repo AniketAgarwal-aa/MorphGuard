@@ -204,3 +204,33 @@ def test_navigation_manifest_contains_all_14_pages():
     assert len(page_files) == 14
     for pf in page_files:
         assert (root / 'app' / pf).exists(), f"Page file {pf} must exist on disk"
+
+def test_all_navigation_material_icons_are_valid():
+    from pathlib import Path
+    import ast
+    from streamlit.string_util import validate_material_icon
+    root = Path(__file__).parents[1]
+    main_py = root / 'app' / 'main.py'
+    tree = ast.parse(main_py.read_text(encoding='utf-8'))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and getattr(node.func, 'attr', '') == 'Page':
+            for kw in node.keywords:
+                if kw.arg == 'icon' and isinstance(kw.value, ast.Constant):
+                    val = kw.value.value
+                    if isinstance(val, str) and val.startswith(':material/'):
+                        validate_material_icon(val)
+
+def test_prediction_service_demo_inference():
+    from pathlib import Path
+    from morphguard.inference import load_joblib_model, InferenceService
+    root = Path(__file__).parents[1]
+    model_path = root / 'models' / 'trained' / 'combined_svm.joblib'
+    if model_path.exists():
+        model = load_joblib_model(model_path, feature_key='combined', threshold=0.0051)
+        svc = InferenceService(model=model)
+        sample = root / 'app' / 'assets' / 'demo_samples' / 'sample_a_synthetic_genuine.png'
+        if sample.exists():
+            res = svc.analyse(str(sample))
+            assert res['status'] == 'SUCCESS'
+            assert res['score'] >= 0.0
+            assert res['state'] == 'GENUINE'

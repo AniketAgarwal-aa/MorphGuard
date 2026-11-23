@@ -33,7 +33,7 @@ overview_group = [
 ]
 
 analysis_group = [
-    st.Page('pages/1_Face_Morph_Analysis.py', title='Face Morph Analysis', icon=':material/biometrics:'),
+    st.Page('pages/1_Face_Morph_Analysis.py', title='Face Morph Analysis', icon=':material/face:'),
 ]
 
 models_eval_group = [

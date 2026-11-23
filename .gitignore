@@ -13,6 +13,7 @@ models/checkpoints/
 models/trained/
 models/saved/
 models/hf_export/
+models/kaggle_export/
 models/cache/
 *.pt
 *.joblib

@@ -197,26 +197,20 @@ The Streamlit web interface is structured into **6 intuitive functional groups**
 
 ```text
 MorphGuard Navigation
-├── OVERVIEW
-│   ├── Executive Dashboard (pages/overview.py)
-│   └── About MorphGuard (pages/about.py)
-├── ANALYSIS
+├── Home
+│   └── Executive Dashboard (pages/overview.py)
+├── Tools
 │   └── Face Morph Analysis (pages/1_Face_Morph_Analysis.py)
-├── MODELS & BENCHMARKS
+├── Models
 │   ├── Model Benchmark (pages/2_Model_Comparison.py)
-│   ├── Model Insights (pages/3_Explainability.py)
-│   └── Research Experiments (pages/5_Research_Experiments.py)
-├── DATA & METHODOLOGY
+│   └── Model Insights (pages/3_Explainability.py)
+├── Datasets
 │   ├── Dataset Explorer (pages/4_Dataset_Explorer.py)
-│   ├── Detection Methodology (pages/6_Methodology.py)
-│   └── System Architecture (pages/how_it_works.py)
-├── DOCUMENTATION
-│   ├── Technology Deep Dive (pages/models_technology.py)
-│   ├── Technical Documentation (pages/technical_documentation.py)
-│   └── Limitations & Privacy (pages/7_Limitations_And_Info.py)
-└── GOVERNANCE & REVIEW
-    ├── Annotation Review (pages/annotation_review.py)
-    └── Dataset Governance (pages/datasets.py)
+│   └── Detection Methodology (pages/6_Methodology.py)
+└── About
+    ├── About MorphGuard (pages/about.py)
+    ├── System Architecture (pages/how_it_works.py)
+    └── Limitations & Privacy (pages/7_Limitations_And_Info.py)
 ```
 
 ### Synthetic Demonstration Fixtures

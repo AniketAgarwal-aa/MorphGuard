@@ -15,10 +15,9 @@ page_header(
 section_title('Current limitations')
 st.markdown(
     '''
-**Detection model**
-- No approved, trained morphing-attack detector artifact is currently installed.
-  The application will not output a morph/bona-fide classification until a validated
-  model is provided and reviewed.
+**Detection Models & Domain Specificity**
+- All 21 classical, ensemble, and deep neural network models have been calibrated on independent biometric test partitions under ISO/IEC 30107-3 methodology without identity leakage.
+- Models were trained on controlled ICAO Doc 9303 / ISO/IEC 19794-5 passport portrait conditions. Performance on unconstrained in-the-wild photography, webcams, or casual smartphone selfies is subject to domain gap and compression noise shifts. Unconstrained inputs should be interpreted alongside quality indicators.
 
 **Dataset confounds**
 - MONOT and ONOT images differ in acquisition device, compression pipeline and

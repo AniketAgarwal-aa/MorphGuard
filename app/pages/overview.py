@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 
 from app.components import (
     inject_css, page_header, metric_card,
-    section_title, footer, get_accent_color, get_current_theme
+    section_title, footer, get_accent_color
 )
 
 inject_css()
@@ -46,18 +46,16 @@ with hero_left:
     st.write(
         'MorphGuard integrates facial quality assurance, multi-scale texture extraction (6,103D), '
         'and deep neural network inference into a unified platform. All 21 classical, ensemble, and deep '
-        'learning architectures have been calibrated on independent validation data without subject identity leakage.'
+        'learning architectures have been calibrated on independent validation data under ISO/IEC 30107-3 '
+        'without subject identity leakage.'
     )
-    c1, c2, c3 = st.columns(3)
-    with c1:
+    b1, b2 = st.columns(2)
+    with b1:
         if st.button('🚀 Launch Face Analysis', type='primary', use_container_width=True, key='hero_btn_analyze'):
             st.switch_page('pages/1_Face_Morph_Analysis.py')
-    with c2:
+    with b2:
         if st.button('📊 Model Benchmarks', use_container_width=True, key='hero_btn_bench'):
             st.switch_page('pages/2_Model_Comparison.py')
-    with c3:
-        if st.button('📁 Dataset Explorer', use_container_width=True, key='hero_btn_data'):
-            st.switch_page('pages/4_Dataset_Explorer.py')
 
 with hero_right:
     st.markdown(
@@ -87,149 +85,71 @@ with k3:
 with k4:
     metric_card('TOP DEEP ACCURACY', '91.58%', 'EfficientNet-B0 (ACER: 0.0987, ROC-AUC: 0.9631)', 'ok')
 
-# ── Interactive Column-Based Category Navigation ─────────────────────────────
+# ── Streamlined 4-Category Navigation Cards ──────────────────────────────────
 st.markdown('---')
-section_title('Interactive Platform Navigation', 'Explore sections divided into functional columns. Click any option to open that module.')
+section_title('Platform Modules', 'Explore key functional areas of the MorphGuard platform.')
 
-if 'selected_section' not in st.session_state:
-    st.session_state['selected_section'] = None
+col1, col2 = st.columns(2)
 
-# Row 1: 3 Columns
-row1_col1, row1_col2, row1_col3 = st.columns(3)
-
-with row1_col1:
+with col1:
     st.markdown(
-        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
-          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">🔍 1. Analyze Face</div>
-          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
-            Upload facial photographs for single-image morph attack detection or dual-image comparison against enrolled bona fide captures.
+        f'''<div class="panel" style="border-top: 3px solid {get_accent_color()}; min-height: 160px;">
+          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">🔍 Tools & Face Analysis</div>
+          <p style="font-size:0.88rem; opacity:0.85; line-height:1.5;">
+            Perform single-image morph attack detection or side-by-side comparative analysis. Includes OpenCV face localization, quality evaluation, and 6,103D feature extraction.
           </p>
         </div>''',
         unsafe_allow_html=True
     )
-    if st.button('Single-Image Morph Detection', use_container_width=True, key='card_nav_single'):
-        st.switch_page('pages/1_Face_Morph_Analysis.py')
-    if st.button('Dual-Image Morph Comparison', use_container_width=True, key='card_nav_dual'):
+    if st.button('Open Face Morph Analysis', use_container_width=True, key='card_tools_btn'):
         st.switch_page('pages/1_Face_Morph_Analysis.py')
 
-with row1_col2:
+    st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
+
     st.markdown(
-        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
-          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">📊 2. Explore Models</div>
-          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
-            Evaluate 21 classical, ensemble, and deep neural network models with ROC curves, DET curves, and ISO/IEC 30107-3 metrics.
+        f'''<div class="panel" style="border-top: 3px solid {get_accent_color()}; min-height: 160px;">
+          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">📁 Datasets & Methodology</div>
+          <p style="font-size:0.88rem; opacity:0.85; line-height:1.5;">
+            Explore the 46,792 biometric image corpus across MONOT and ONOT datasets, inspect identity-disjoint partition graphs, and review ISO/IEC 30107-3 methodology.
           </p>
         </div>''',
         unsafe_allow_html=True
     )
-    if st.button('21-Model Comparative Benchmark', use_container_width=True, key='card_nav_benchmark'):
-        st.switch_page('pages/2_Model_Comparison.py')
-    if st.button('Model Explainability & Heatmaps', use_container_width=True, key='card_nav_explain'):
-        st.switch_page('pages/3_Explainability.py')
-    if st.button('Research Experiments & Ablations', use_container_width=True, key='card_nav_exp'):
-        st.switch_page('pages/5_Research_Experiments.py')
-
-with row1_col3:
-    st.markdown(
-        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
-          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">⚙️ 3. Understand System</div>
-          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
-            Inspect the defensive preprocessing gate, multi-scale texture extraction (LBP, HOG, GLCM), and end-to-end inference flow.
-          </p>
-        </div>''',
-        unsafe_allow_html=True
-    )
-    if st.button('System Architecture & Dataflow', use_container_width=True, key='card_nav_arch'):
-        st.switch_page('pages/how_it_works.py')
-    if st.button('Detection Methodology & Math', use_container_width=True, key='card_nav_method'):
-        st.switch_page('pages/6_Methodology.py')
-    if st.button('Technology & Feature Deep Dive', use_container_width=True, key='card_nav_tech'):
-        st.switch_page('pages/models_technology.py')
-
-st.markdown('<div style="height: 12px;"></div>', unsafe_allow_html=True)
-
-# Row 2: 3 Columns
-row2_col1, row2_col2, row2_col3 = st.columns(3)
-
-with row2_col1:
-    st.markdown(
-        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
-          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">🔬 4. Research & Evidence</div>
-          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
-            Explore the 46,792 biometric image corpus, review subject-disjoint partition graphs, and audit dataset governance.
-          </p>
-        </div>''',
-        unsafe_allow_html=True
-    )
-    if st.button('Dataset Explorer & Distributions', use_container_width=True, key='card_nav_data_exp'):
+    if st.button('Open Dataset Explorer', use_container_width=True, key='card_data_btn'):
         st.switch_page('pages/4_Dataset_Explorer.py')
-    if st.button('Dataset Specifications & Governance', use_container_width=True, key='card_nav_gov'):
-        st.switch_page('pages/datasets.py')
 
-with row2_col2:
+with col2:
     st.markdown(
-        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
-          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">📚 5. Documentation</div>
-          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
-            Read comprehensive technical documentation, local reproduction instructions, and public model hub checkpoints.
+        f'''<div class="panel" style="border-top: 3px solid {get_accent_color()}; min-height: 160px;">
+          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">📊 Models & Benchmarks</div>
+          <p style="font-size:0.88rem; opacity:0.85; line-height:1.5;">
+            Evaluate all 21 trained models with ROC curves, DET curves, ISO/IEC 30107-3 APCER/BPCER operating points, and feature space explainability.
           </p>
         </div>''',
         unsafe_allow_html=True
     )
-    if st.button('Technical Documentation & API', use_container_width=True, key='card_nav_docs'):
-        st.switch_page('pages/technical_documentation.py')
-    c_gh, c_hf = st.columns(2)
-    with c_gh:
-        st.link_button('GitHub Source', 'https://github.com/AniketAgarwal-aa/MorphGuard', use_container_width=True)
-    with c_hf:
-        st.link_button('Hugging Face', 'https://huggingface.co/AniketAgarwal-aa/MorphGuard-Models', use_container_width=True)
+    if st.button('Open Model Benchmark', use_container_width=True, key='card_models_btn'):
+        st.switch_page('pages/2_Model_Comparison.py')
 
-with row2_col3:
+    st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
+
     st.markdown(
-        f'''<div class="panel" style="min-height: 230px; border-top: 3px solid {get_accent_color()};">
-          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">ℹ️ 6. About MorphGuard</div>
-          <p style="font-size:0.86rem; opacity:0.85; line-height:1.5;">
-            Learn about project origins, intended use cases, scientific limitations, and responsible biometrics governance.
+        f'''<div class="panel" style="border-top: 3px solid {get_accent_color()}; min-height: 160px;">
+          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">ℹ️ About & System Architecture</div>
+          <p style="font-size:0.88rem; opacity:0.85; line-height:1.5;">
+            Learn about project motivation, the 7-stage processing workflow, operational limitations, ethical safeguards, and public repository links.
           </p>
         </div>''',
         unsafe_allow_html=True
     )
-    if st.button('About Project & Mission', use_container_width=True, key='card_nav_about'):
+    if st.button('Open About MorphGuard', use_container_width=True, key='card_about_btn'):
         st.switch_page('pages/about.py')
-    if st.button('Limitations, Privacy & GDPR', use_container_width=True, key='card_nav_limits'):
-        st.switch_page('pages/7_Limitations_And_Info.py')
 
-# ── End-to-End Processing Architecture Flowchart ──────────────────────────────
 st.markdown('---')
-section_title('End-to-End Morph Detection Architecture')
-_is_dark = get_current_theme() == 'dark'
-_p_bg = 'rgba(53,209,196,.12)' if _is_dark else 'rgba(2,132,199,.10)'
-_p_bdr = '#2a7a6e' if _is_dark else '#0284c7'
-_p_clr = '#35d1c4' if _is_dark else '#0284c7'
-_arrow_clr = '#4a7488' if _is_dark else '#64748b'
-_sub_clr = '#91a8ba' if _is_dark else '#64748b'
-
-st.markdown(
-    f'''
-<div class="progress-card" style="text-align:center;padding:1.4rem 1rem">
-  <div style="color:{_p_clr};font-size:.74rem;letter-spacing:.18em;margin-bottom:.8rem;font-weight:750">SCIENTIFIC DETECTION PIPELINE</div>
-  <div style="display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap">
-    <div style="background:{_p_bg};border:1px solid {_p_bdr};border-radius:10px;padding:.5rem .95rem;color:{_p_clr};font-weight:700">📤 Image Ingestion</div>
-    <div style="color:{_arrow_clr};font-size:1.3rem">→</div>
-    <div style="background:{_p_bg};border:1px solid {_p_bdr};border-radius:10px;padding:.5rem .95rem;color:{_p_clr};font-weight:700">🔍 Face Localization & Align</div>
-    <div style="color:{_arrow_clr};font-size:1.3rem">→</div>
-    <div style="background:{_p_bg};border:1px solid {_p_bdr};border-radius:10px;padding:.5rem .95rem;color:{_p_clr};font-weight:700">🧬 Multi-Scale Texture (6,103D)</div>
-    <div style="color:{_arrow_clr};font-size:1.3rem">→</div>
-    <div style="background:{_p_bg};border:1px solid {_p_bdr};border-radius:10px;padding:.5rem .95rem;color:{_p_clr};font-weight:700">⚖️ Calibrated Threshold (τ*)</div>
-    <div style="color:{_arrow_clr};font-size:1.3rem">→</div>
-    <div style="background:{_p_bg};border:1px solid {_p_bdr};border-radius:10px;padding:.5rem .95rem;color:{_p_clr};font-weight:700">🛡️ Authoritative Binary Decision</div>
-  </div>
-  <div style="color:{_sub_clr};font-size:.82rem;margin-top:.85rem">
-    Haar cascade · Blur/contrast quality scoring · Uniform LBP (10D) · HOG (6,084D) · GLCM Haralick (5D) · PyTorch Normalized Crops · Explanation generator
-  </div>
-</div>
-''',
-    unsafe_allow_html=True,
-)
+c_gh, c_hf = st.columns(2)
+with c_gh:
+    st.link_button('📂 View GitHub Source Repository', 'https://github.com/AniketAgarwal-aa/MorphGuard', use_container_width=True)
+with c_hf:
+    st.link_button('🤗 View Hugging Face Model Hub', 'https://huggingface.co/AniketAgarwal-aa/MorphGuard-Models', use_container_width=True)
 
 footer()

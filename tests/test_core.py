@@ -190,7 +190,7 @@ def test_theme_system_and_accent_colors():
     st.session_state['theme'] = 'light'
     assert get_accent_color() == '#0284c7'
 
-def test_navigation_manifest_contains_all_14_pages():
+def test_navigation_manifest_contains_active_pages():
     from pathlib import Path
     import ast
     root = Path(__file__).parents[1]
@@ -201,7 +201,7 @@ def test_navigation_manifest_contains_all_14_pages():
         if isinstance(node, ast.Call) and getattr(node.func, 'attr', '') == 'Page':
             if node.args and isinstance(node.args[0], ast.Constant):
                 page_files.append(node.args[0].value)
-    assert len(page_files) == 14
+    assert len(page_files) == 9
     for pf in page_files:
         assert (root / 'app' / pf).exists(), f"Page file {pf} must exist on disk"
 

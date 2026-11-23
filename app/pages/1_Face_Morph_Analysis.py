@@ -277,8 +277,120 @@ with tab_single:
 
         st.markdown('---')
 
-        # ── SECTION A: IMAGE PREVIEW ──────────────────────────────────────────
-        section_title('Section A — Image Previews & Face Localization')
+        # ── SECTION A: MORPH DETECTION RESULT (VERDICT FIRST) ─────────────────
+        section_title('Section A — Morph Attack Detection Result')
+
+        cur_state = analysis_result.get('state', 'MODEL UNAVAILABLE')
+        q = analysis_result.get('quality', {})
+        quality_pass = q.get('suitable', True)
+        faces_detected = analysis_result.get('face_count', 0)
+
+        if cur_state in {'MODEL UNAVAILABLE', 'FACE NOT DETECTED', 'INVALID IMAGE', 'FEATURE EXTRACTION FAILED', 'INFERENCE ERROR'} or model is None:
+            err_msg = analysis_result.get('error', '')
+            status_color = '#ef4444' if cur_state in {'INVALID IMAGE', 'INFERENCE ERROR', 'FEATURE EXTRACTION FAILED'} else '#f59e0b'
+            status_icon = '🚫' if cur_state in {'INVALID IMAGE', 'INFERENCE ERROR', 'FEATURE EXTRACTION FAILED'} else 'ℹ️'
+            
+            st.markdown(
+                f'''<div class="panel" style="border-left:5px solid {status_color};padding:1.2rem">
+                  <div style="font-size:1.2rem;font-weight:800;color:{status_color}">{status_icon} TECHNICAL STATUS: {cur_state}</div>
+                  <div style="margin-top:.4rem;line-height:1.6">
+                    <b>Inference Status:</b> <code>{'FAILED' if cur_state != 'MODEL UNAVAILABLE' else 'NO MODEL'}</code> · <b>Active Model:</b> <code>{selected_model_name}</code>
+                  </div>
+                  {f'<p style="margin-top:.4rem;color:#f87171"><b>Diagnostic:</b> {err_msg}</p>' if err_msg else '<p style="margin-top:.4rem;line-height:1.5">No active trained model was selected or processing requirements were not met. Technical safeguards prevent speculative classification.</p>'}
+                  <div style="font-size:.78rem;opacity:.8;margin-top:.4rem;border-top:1px solid rgba(255,255,255,0.1);padding-top:.4rem">
+                    MorphGuard Research Safeguard: Unverified classifications and fabricated predictions are strictly prohibited under system governance.
+                  </div>
+                </div>''',
+                unsafe_allow_html=True
+            )
+        else:
+            # Active experimental inference
+            score = float(analysis_result.get('morph_probability', analysis_result.get('score', 0.0)))
+            applied_thresh = float(analysis_result.get('decision_threshold', 0.5))
+            model_disp = analysis_result.get('model_name', selected_model_name)
+            explanation = analysis_result.get('explanation', '')
+            
+            is_morphed = cur_state == 'MORPHED'
+
+            if not quality_pass and is_morphed:
+                classification_title = 'FLAGGED / QUALITY DEGRADED'
+                classification_sub = 'Potential Anomaly / Non-Standard Capture'
+                badge_color = '#f59e0b'
+                badge_icon = '⚠️'
+            elif is_morphed:
+                classification_title = 'MORPHED'
+                classification_sub = 'Potential Morph Attack'
+                badge_color = '#ef4444'
+                badge_icon = '🚨'
+            else:
+                classification_title = 'GENUINE'
+                classification_sub = 'Bona Fide Biometric'
+                badge_color = '#10b981'
+                badge_icon = '✅'
+
+            if not quality_pass:
+                warn_text = ' · '.join(q.get('warnings', ['Quality checks flagged']))
+                st.warning(
+                    f"⚠️ **Domain & Quality Notice:** The input image triggered quality warnings ({warn_text}). "
+                    "MorphGuard models were calibrated on standardized ICAO Doc 9303 / ISO/IEC 19794-5 passport portrait conditions. "
+                    "Webcams, casual selfies, and lossy compression artifacts contain high-frequency noise that can shift "
+                    f"texture features across the calibrated threshold (τ* = {applied_thresh:.4f}). "
+                    "Results on unconstrained images should be verified under controlled studio capture conditions."
+                )
+
+            st.markdown(
+                f'''<div class="panel" style="border-left:5px solid {badge_color};padding:1.2rem">
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
+                    <div style="font-size:1.35rem;font-weight:800;color:{badge_color}">
+                      {badge_icon} CLASSIFICATION: {classification_title}
+                    </div>
+                    <span style="background:{badge_color}22;color:{badge_color};border:1px solid {badge_color}55;padding:2px 10px;border-radius:12px;font-weight:700;font-size:0.85rem">
+                      {classification_sub}
+                    </span>
+                  </div>
+                  
+                  <div style="margin-top:.8rem;display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:1rem;background:rgba(255,255,255,0.03);padding:0.8rem;border-radius:8px">
+                    <div>
+                      <div style="font-size:0.75rem;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px">Morph-Class Probability</div>
+                      <div style="font-size:1.25rem;font-weight:700;font-family:monospace;color:{badge_color}">{score:.4f}</div>
+                    </div>
+                    <div>
+                      <div style="font-size:0.75rem;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px">Decision Threshold (τ*)</div>
+                      <div style="font-size:1.25rem;font-weight:700;font-family:monospace">{applied_thresh:.4f}</div>
+                    </div>
+                    <div>
+                      <div style="font-size:0.75rem;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px">Active Model</div>
+                      <div style="font-size:1.0rem;font-weight:600;font-family:monospace">{model_disp}</div>
+                    </div>
+                    <div>
+                      <div style="font-size:0.75rem;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px">Inference Status</div>
+                      <div style="font-size:1.0rem;font-weight:700;color:#10b981">SUCCESS</div>
+                    </div>
+                  </div>
+
+                  <p style="margin-top:.8rem;font-size:.9rem;line-height:1.5;opacity:.95">
+                    <b>Result Explanation:</b> {explanation}
+                  </p>
+                  
+                  <div style="font-size:.78rem;opacity:.75;margin-top:.5rem;border-top:1px solid rgba(255,255,255,0.1);padding-top:.4rem">
+                    <b>Probability vs. Confidence Notice:</b> The value <code>{score:.4f}</code> represents the model's calibrated continuous probability score P(morphed) under ISO/IEC 30107-3 methodology. It is directly compared against the validation-calibrated decision threshold τ* = {applied_thresh:.4f} without artificial uncertainty bands.
+                  </div>
+                </div>''',
+                unsafe_allow_html=True
+            )
+
+        if analysis_result.get('demo_class'):
+            st.markdown(
+                f'''<div class="panel" style="border-left:4px solid #35d1c4;margin-top:.8rem">
+                  <span style="font-weight:700;color:{accent}">ILLUSTRATIVE DEMO MODE:</span> <b>{analysis_result['demo_class']}</b>
+                  <div style="font-size:.78rem;opacity:.85;margin-top:2px">{analysis_result.get('demo_disclaimer')}</div>
+                </div>''',
+                unsafe_allow_html=True
+            )
+
+        # ── SECTION B: IMAGE PREVIEWS ─────────────────────────────────────────
+        st.markdown('---')
+        section_title('Section B — Image Previews & Face Localization')
         col_orig, col_box, col_crop = st.columns([1.2, 1.2, 0.9])
 
         with col_orig:
@@ -325,17 +437,15 @@ with tab_single:
             ])
             st.dataframe(geom_df, use_container_width=True, hide_index=True)
 
-        # ── SECTION B: ANALYSIS SUMMARY ───────────────────────────────────────
+        # ── SECTION C: QUALITY ASSESSMENT ─────────────────────────────────────
         st.markdown('---')
-        section_title('Section B — Quality Assessment & Analysis Summary')
+        section_title('Section C — Quality Assessment & Preprocessing')
 
         # Metric cards
         m1, m2, m3, m4, m5 = st.columns(5)
-        faces_detected = analysis_result.get('face_count', 0)
         with m1: metric_card('FACES DETECTED', str(faces_detected), 'Haar Cascade')
         with m2: metric_card('PROCESSING TIME', f'{proc_time:.3f} s', 'Local execution')
 
-        q = analysis_result.get('quality', {})
         with m3: metric_card('SHARPNESS', f"{q.get('blur_variance', 0):.1f}", 'Laplacian variance')
         with m4: metric_card('BRIGHTNESS', f"{q.get('brightness', 0):.1f}", 'Scale: 0–255')
         with m5: metric_card('CONTRAST', f"{q.get('contrast', 0):.1f}", 'Standard deviation')
@@ -355,9 +465,9 @@ with tab_single:
             ])
             st.dataframe(q_info, use_container_width=True, hide_index=True)
 
-        # ── SECTION C: FEATURE EXTRACTION ─────────────────────────────────────
+        # ── SECTION D: FEATURE EXTRACTION ─────────────────────────────────────
         st.markdown('---')
-        section_title('Section C — Multi-Scale Feature Extraction')
+        section_title('Section D — Multi-Scale Feature Extraction')
 
         if features_dict is not None:
             comb_dim = len(features_dict['combined'])
@@ -415,107 +525,6 @@ with tab_single:
                 st.dataframe(pd.DataFrame(feat_rows), use_container_width=True, hide_index=True)
         else:
             st.info('Feature extraction is pending face detection.')
-
-        # ── SECTION D: MODEL STATUS ───────────────────────────────────────────
-        st.markdown('---')
-        section_title('Section D — Morph Detection Model Status')
-
-        cur_state = analysis_result.get('state', 'MODEL UNAVAILABLE')
-        if cur_state in {'MODEL UNAVAILABLE', 'FACE NOT DETECTED', 'INVALID IMAGE', 'FEATURE EXTRACTION FAILED', 'INFERENCE ERROR'} or model is None:
-            err_msg = analysis_result.get('error', '')
-            status_color = '#ef4444' if cur_state in {'INVALID IMAGE', 'INFERENCE ERROR', 'FEATURE EXTRACTION FAILED'} else '#f59e0b'
-            status_icon = '🚫' if cur_state in {'INVALID IMAGE', 'INFERENCE ERROR', 'FEATURE EXTRACTION FAILED'} else 'ℹ️'
-            
-            st.markdown(
-                f'''<div class="panel" style="border-left:5px solid {status_color};padding:1.2rem">
-                  <div style="font-size:1.2rem;font-weight:800;color:{status_color}">{status_icon} TECHNICAL STATUS: {cur_state}</div>
-                  <div style="margin-top:.4rem;line-height:1.6">
-                    <b>Inference Status:</b> <code>{'FAILED' if cur_state != 'MODEL UNAVAILABLE' else 'NO MODEL'}</code> · <b>Active Model:</b> <code>{selected_model_name}</code>
-                  </div>
-                  {f'<p style="margin-top:.4rem;color:#f87171"><b>Diagnostic:</b> {err_msg}</p>' if err_msg else '<p style="margin-top:.4rem;line-height:1.5">No active trained model was selected or processing requirements were not met. Technical safeguards prevent speculative classification.</p>'}
-                  <div style="font-size:.78rem;opacity:.8;margin-top:.4rem;border-top:1px solid rgba(255,255,255,0.1);padding-top:.4rem">
-                    MorphGuard Research Safeguard: Unverified classifications and fabricated predictions are strictly prohibited under system governance.
-                  </div>
-                </div>''',
-                unsafe_allow_html=True
-            )
-        else:
-            # Active experimental inference
-            score = float(analysis_result.get('morph_probability', analysis_result.get('score', 0.0)))
-            applied_thresh = float(analysis_result.get('decision_threshold', 0.5))
-            model_disp = analysis_result.get('model_name', selected_model_name)
-            explanation = analysis_result.get('explanation', '')
-            
-            is_morphed = cur_state == 'MORPHED'
-            quality_data = analysis_result.get('quality', {})
-            quality_pass = quality_data.get('suitable', True)
-
-            if not quality_pass and is_morphed:
-                classification_title = 'FLAGGED / QUALITY DEGRADED'
-                classification_sub = 'Potential Anomaly / Non-Standard Capture'
-                badge_color = '#f59e0b'
-                badge_icon = '⚠️'
-            elif is_morphed:
-                classification_title = 'MORPHED'
-                classification_sub = 'Potential Morph Attack'
-                badge_color = '#ef4444'
-                badge_icon = '🚨'
-            else:
-                classification_title = 'GENUINE'
-                classification_sub = 'Bona Fide Biometric'
-                badge_color = '#10b981'
-                badge_icon = '✅'
-
-            if not quality_pass:
-                warn_text = ' · '.join(quality_data.get('warnings', ['Quality checks flagged']))
-                st.warning(
-                    f"⚠️ **Domain & Quality Notice:** The input image triggered quality warnings ({warn_text}). "
-                    "MorphGuard models were calibrated on standardized ICAO Doc 9303 / ISO/IEC 19794-5 passport portrait conditions. "
-                    "Webcams, casual selfies, and lossy compression artifacts contain high-frequency noise that can shift "
-                    f"texture features across the calibrated threshold (τ* = {applied_thresh:.4f}). "
-                    "Results on unconstrained images should be verified under controlled studio capture conditions."
-                )
-
-            st.markdown(
-                f'''<div class="panel" style="border-left:5px solid {badge_color};padding:1.2rem">
-                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
-                    <div style="font-size:1.35rem;font-weight:800;color:{badge_color}">
-                      {badge_icon} CLASSIFICATION: {classification_title}
-                    </div>
-                    <span style="background:{badge_color}22;color:{badge_color};border:1px solid {badge_color}55;padding:2px 10px;border-radius:12px;font-weight:700;font-size:0.85rem">
-                      {classification_sub}
-                    </span>
-                  </div>
-                  
-                  <div style="margin-top:.8rem;display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:1rem;background:rgba(255,255,255,0.03);padding:0.8rem;border-radius:8px">
-                    <div>
-                      <div style="font-size:0.75rem;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px">Morph-Class Probability</div>
-                      <div style="font-size:1.25rem;font-weight:700;font-family:monospace;color:{badge_color}">{score:.4f}</div>
-                    </div>
-                    <div>
-                      <div style="font-size:0.75rem;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px">Decision Threshold (τ*)</div>
-                      <div style="font-size:1.25rem;font-weight:700;font-family:monospace">{applied_thresh:.4f}</div>
-                    </div>
-                    <div>
-                      <div style="font-size:0.75rem;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px">Active Model</div>
-                      <div style="font-size:1.0rem;font-weight:600;font-family:monospace">{model_disp}</div>
-                    </div>
-                    <div>
-                      <div style="font-size:0.75rem;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px">Inference Status</div>
-                      <div style="font-size:1.0rem;font-weight:700;color:#10b981">SUCCESS</div>
-                    </div>
-                  </div>
-
-                  <p style="margin-top:.8rem;font-size:.9rem;line-height:1.5;opacity:.95">
-                    <b>Result Explanation:</b> {explanation}
-                  </p>
-                  
-                  <div style="font-size:.78rem;opacity:.75;margin-top:.5rem;border-top:1px solid rgba(255,255,255,0.1);padding-top:.4rem">
-                    <b>Probability vs. Confidence Notice:</b> The value <code>{score:.4f}</code> represents the model's calibrated continuous probability score P(morphed) under ISO/IEC 30107-3 methodology. It is directly compared against the validation-calibrated decision threshold τ* = {applied_thresh:.4f} without artificial uncertainty bands.
-                  </div>
-                </div>''',
-                unsafe_allow_html=True
-            )
 
         if analysis_result.get('demo_class'):
             st.markdown(
@@ -658,32 +667,11 @@ with tab_compare:
             feat_a = extract_features(crop_a)
             feat_b = extract_features(crop_b)
 
-        # ── Side-by-Side Visual Previews ──────────────────────────────────────
-        st.markdown('---')
-        section_title('Side-by-Side Visual Previews')
-
-        c_left, c_right = st.columns(2)
-        with c_left:
-            st.markdown('#### Image A (Original Candidate)')
-            draw_a = img_a_bgr.copy()
-            xa, ya, wa, ha = face_a
-            cv2.rectangle(draw_a, (xa, ya), (xa + wa, ya + ha), (0, 220, 190), 3)
-            st.image(cv2.cvtColor(draw_a, cv2.COLOR_BGR2RGB), caption=f'Image A: {img_a_bgr.shape[1]}×{img_a_bgr.shape[0]} px', use_container_width=True)
-            st.image(crop_a, caption='Image A Face Crop (224×224)', width=200)
-
-        with c_right:
-            st.markdown('#### Image B (Morphed Candidate)')
-            draw_b = img_b_bgr.copy()
-            xb, yb, wb, hb = face_b
-            cv2.rectangle(draw_b, (xb, yb), (xb + wb, yb + hb), (255, 120, 80), 3)
-            st.image(cv2.cvtColor(draw_b, cv2.COLOR_BGR2RGB), caption=f'Image B: {img_b_bgr.shape[1]}×{img_b_bgr.shape[0]} px', use_container_width=True)
-            st.image(crop_b, caption='Image B Face Crop (224×224)', width=200)
-
-        # ── Model Classification Comparison (if model selected) ──────────────
+        # ── Model Classification Comparison (Result First) ───────────────────
         comp_model = load_pipeline_model(selected_model_name)
         if comp_model is not None:
             st.markdown('---')
-            section_title(f'Experimental Model Classification ({selected_model_name})')
+            section_title(f'Comparative Model Classification ({selected_model_name})')
             try:
                 thresh_val = getattr(comp_model, 'threshold', 0.5)
                 score_a = float(comp_model.predict_score(crop_a))
@@ -720,6 +708,27 @@ with tab_compare:
                     )
             except Exception as m_exc:
                 st.warning(f'Experimental classification comparison error: {m_exc}')
+
+        # ── Side-by-Side Visual Previews ──────────────────────────────────────
+        st.markdown('---')
+        section_title('Side-by-Side Visual Previews')
+
+        c_left, c_right = st.columns(2)
+        with c_left:
+            st.markdown('#### Image A (Original Candidate)')
+            draw_a = img_a_bgr.copy()
+            xa, ya, wa, ha = face_a
+            cv2.rectangle(draw_a, (xa, ya), (xa + wa, ya + ha), (0, 220, 190), 3)
+            st.image(cv2.cvtColor(draw_a, cv2.COLOR_BGR2RGB), caption=f'Image A: {img_a_bgr.shape[1]}×{img_a_bgr.shape[0]} px', use_container_width=True)
+            st.image(crop_a, caption='Image A Face Crop (224×224)', width=200)
+
+        with c_right:
+            st.markdown('#### Image B (Morphed Candidate)')
+            draw_b = img_b_bgr.copy()
+            xb, yb, wb, hb = face_b
+            cv2.rectangle(draw_b, (xb, yb), (xb + wb, yb + hb), (255, 120, 80), 3)
+            st.image(cv2.cvtColor(draw_b, cv2.COLOR_BGR2RGB), caption=f'Image B: {img_b_bgr.shape[1]}×{img_b_bgr.shape[0]} px', use_container_width=True)
+            st.image(crop_b, caption='Image B Face Crop (224×224)', width=200)
 
         # ── Side-by-Side Parameter Comparison Table ───────────────────────────
         st.markdown('---')

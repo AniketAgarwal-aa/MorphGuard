@@ -43,16 +43,14 @@ MorphGuard V3.2 is a production-grade facial morph attack detection (MAD) platfo
 4. **Dry-Run Mode:** Full `--dry-run` flag support verifying packaging health without touching Kaggle APIs.
 5. **Clean Exit Behavior:** Returns exit code 3 with actionable instructions when host credentials are missing, preventing unauthenticated failure loops.
 
-### 3.2 Package Inventory Staged at `models/kaggle_export/`
-- **Classical Models (14):**
-  - Combined SVM (`classical/combined_svm.joblib`), Random Forest, XGBoost
-  - LBP SVM, Random Forest, XGBoost
-  - BSIF SVM, Random Forest, XGBoost
-  - LPQ SVM, Random Forest, XGBoost
-  - S-MAD & D-MAD specialized baselines
-- **Deep Learning Models (7):**
-  - ResNet-18, ResNet-50, EfficientNet-B0, MobileNetV3-Small
-  - ViT-Tiny, Swin-Tiny, MorphGuard Ensemble
+### 3.2 Authentic 21-Model Package Inventory Staged at `models/kaggle_export/`
+- **Classical & Ensemble Baselines (14 Models):**
+  - Combined feature space (6,103D): `combined_svm.joblib`, `logistic_regression.joblib`, `hist_gradient_boosting.joblib`, `extra_trees.joblib`, `rf_combined.joblib`, `linear_svm.joblib`
+  - HOG structural gradients (6,084D): `hog_svm.joblib`
+  - LBP spatial texture (10D): `lbp_svm.joblib`
+  - GLCM texture metrics (5D): `gaussian_nb.joblib`, `glcm_rf.joblib`, `knn.joblib`, `lda.joblib`, `voting_ensemble.joblib`, `stacking_ensemble.joblib`
+- **Deep Convolutional Neural Networks (7 Models):**
+  - PyTorch backbones (224×224×3 RGB ImageNet tensors): `custom_cnn.pt`, `efficientnet_b0.pt`, `mobilenet_v3_small.pt`, `resnet18.pt`, `densenet121.pt`, `resnet34.pt`, `resnet50.pt`
 - **Metadata & Manifests:**
   - `model-metadata.json`, `model-instance-metadata.json`, `kaggle_package_manifest.json`
   - Per-model schema JSON files in `metadata/`
@@ -60,7 +58,7 @@ MorphGuard V3.2 is a production-grade facial morph attack detection (MAD) platfo
 
 ### 3.3 Instructions for Remote Kaggle Publishing
 To execute the final remote push to Kaggle Models whenever Kaggle API credentials are provided:
-```bash
+```powershell
 # Option A: Save kaggle.json to user profile
 # C:\Users\admin\.kaggle\kaggle.json
 
@@ -80,9 +78,9 @@ python scripts/publish_to_kaggle.py
 All models were evaluated on the held-out benchmark split under ISO/IEC 30107-3 reporting standards:
 
 - **Validation-Calibrated Operating Threshold:** $\tau^* = 0.0051$ for Combined SVM (optimizing APCER and BPCER balance).
-- **Test Set Accuracy:** 96.49% (275 / 285 held-out samples correctly classified).
-- **Attack Presentation Classification Error Rate (APCER):** 8.00% at calibrated threshold.
-- **Bona Fide Presentation Classification Error Rate (BPCER):** 5.60% at calibrated threshold.
+- **Test Set Accuracy:** 96.49% (275 / 285 held-out samples: 225 True Positives, 50 True Negatives, 7 False Positives, 3 False Negatives).
+- **Attack Presentation Classification Error Rate (APCER):** 0.0132 (1.32%) at calibrated threshold $\tau^* = 0.0051$.
+- **Bona Fide Presentation Classification Error Rate (BPCER):** 0.1228 (12.28%) at calibrated threshold $\tau^* = 0.0051$.
 - **Average Classification Error Rate (ACER):** 0.0680 (6.80%).
 - **ROC Area Under Curve (ROC-AUC):** 0.9878.
 

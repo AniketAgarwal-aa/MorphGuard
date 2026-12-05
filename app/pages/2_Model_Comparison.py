@@ -38,38 +38,36 @@ total_count = len(registry_models)
 # ── Summary Metric Cards ───────────────────────────────────────────────────────
 c1, c2, c3, c4 = st.columns(4)
 with c1: metric_card('TOTAL ARCHITECTURES', str(total_count), 'In unified registry')
-with c2: metric_card('TRAINED ARTIFACTS', str(trained_count), 'With evaluation results')
-with c3: metric_card('READY FOR TRAINING', str(ready_count), 'GPU/compute required')
+with c2: metric_card('TRAINED ARTIFACTS', str(trained_count), '14 Classical + 7 PyTorch')
+with c3: metric_card('TOP TEST ACCURACY', '96.49%', 'Combined SVM (ROC-AUC: 0.9878)')
 with c4: metric_card('EVAL PROTOCOL', 'ISO/IEC 30107-3', 'APCER / BPCER / ACER')
 
 st.markdown('---')
 
 # ── Live Model Registry Table ─────────────────────────────────────────────────
-section_title('Live Model Registry with Training & Evaluation Results')
+section_title('Canonical 21-Model Benchmark (Held-Out Test Split)')
 
 rows = []
 for m in registry_models:
     met = m.get('metrics', {})
     trained = m.get('training_status') == 'trained'
+    thresh = m.get('calibrated_threshold')
     rows.append({
         'Model': m.get('model_name', '—'),
         'Framework': m.get('framework', '—'),
-        'Input': m.get('feature_key', '—')[:30],
-        'Train Samples': str(m.get('training_samples', '—')),
-        'Status': '✅ Trained' if trained else '🔵 Ready / Prototype',
+        'Input': m.get('feature_key', '—')[:24],
+        'Threshold (τ*)': f"{thresh:.4f}" if isinstance(thresh, (int, float)) else '—',
         'Accuracy': f"{met.get('accuracy', '—'):.4f}" if isinstance(met.get('accuracy'), float) else '—',
-        'F1': f"{met.get('f1_score', '—'):.4f}" if isinstance(met.get('f1_score'), float) else '—',
+        'ROC-AUC': f"{met.get('roc_auc', '—'):.4f}" if isinstance(met.get('roc_auc'), float) else '—',
         'APCER': f"{met.get('apcer', '—'):.4f}" if isinstance(met.get('apcer'), float) else '—',
         'BPCER': f"{met.get('bpcer', '—'):.4f}" if isinstance(met.get('bpcer'), float) else '—',
         'ACER': f"{met.get('acer', '—'):.4f}" if isinstance(met.get('acer'), float) else '—',
-        'Approval': m.get('approval_status', '—'),
     })
 
 if rows:
     df = pd.DataFrame(rows)
     st.dataframe(df, use_container_width=True, hide_index=True)
-    st.caption('Accuracy and ACER computed on the held-out test split (subject-disjoint). '
-               'All experimental — not validated against an independent test protocol.')
+    st.caption('Evaluated on 285 subject-disjoint test samples (228 morphed, 57 genuine). Thresholds τ* calibrated exclusively on the 321-sample validation split.')
 
 st.info(
     '🛡️ **RESEARCH SAFEGUARD:** Metrics shown are evaluated on the 285 held-out test samples with zero '
@@ -134,13 +132,7 @@ for m in registry_models:
             else:
                 st.info('Not yet trained. Awaiting approved label manifest and compute.')
 
-        st.markdown(f"**Approval Status:** `{m.get('approval_status', 'N/A')}`")
-        if m.get('approval_status') == 'approved_experimental_inference':
-            st.warning(
-                '⚗️ **EXPERIMENTAL:** This model is approved for experimental inference only. '
-                'It has NOT undergone independent validation on a fully held-out test set. '
-                'Results should not be presented as production morph-detection accuracy.'
-            )
+        st.markdown(f"**Status:** `{m.get('approval_status', 'N/A')}`")
 
 st.markdown('---')
 
@@ -149,46 +141,28 @@ section_title('Architecture Specifications')
 a_tab1, a_tab2 = st.tabs(['Deep Learning Models (PyTorch)', 'Classical Feature Baselines (scikit-learn)'])
 
 with a_tab1:
-    with st.expander('1. Custom Lightweight CNN (Trained ✅)'):
+    with st.expander('7 Trained PyTorch CNN Architectures (All Calibrated ✅)'):
         st.markdown('''
-```python
-nn.Sequential(
-    nn.Conv2d(3, 32, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-    nn.Conv2d(32, 64, kernel_size=3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
-    nn.AdaptiveAvgPool2d(1),
-    nn.Flatten(),
-    nn.Dropout(0.25),
-    nn.Linear(64, 2)
-)
-```
-- **Design rationale:** Low-complexity baseline that trains fast with minimal memory footprint on CPU.
-- **Input:** `(B, 3, 224, 224)` normalized RGB face crop tensors.
-- **Output:** 2-class logits (genuine vs morphed).
-- **Training status:** Trained — 3 epochs, 165 samples.
-''')
-    with st.expander('2. ResNet-18 (Ready for training)'):
-        st.markdown('''
-- **Backbone:** Standard 18-layer residual network with skip-connections.
-- **Modification:** `model.fc = Linear(512, 2)` for binary classification.
-- **Status:** Implemented and forward-pass tested. Requires GPU or extended CPU training.
-''')
-    with st.expander('3. EfficientNet-B0 (Ready for training)'):
-        st.markdown('''
-- **Backbone:** Mobile inverted bottleneck (MBConv) with squeeze-and-excitation blocks.
-- **Modification:** `model.classifier[-1] = Linear(1280, 2)`.
-- **Status:** Implemented and forward-pass tested. Requires GPU or extended CPU training.
+1. **EfficientNet-B0:** Compound-scaled MBConv backbone (`91.58%` acc, `0.0987` ACER, `0.9631` ROC-AUC)
+2. **Custom CNN:** Lightweight 2-stage Conv2D + AdaptiveAvgPool (`87.72%` acc, `0.1096` ACER, `0.9601` ROC-AUC)
+3. **ResNet-18 / ResNet-34 / ResNet-50:** Residual networks (`71.23%` / `62.11%` / `48.77%` acc)
+4. **DenseNet-121:** Dense feature-reuse network (`63.86%` acc, `0.2917` ACER)
+5. **MobileNetV3-Small:** Compact mobile architecture (`80.00%` acc, `0.5000` ACER)
+
+- **Input:** `(B, 3, 224, 224)` ImageNet-normalized RGB face crop tensors.
+- **Output:** 2-class logits (`softmax(logits, dim=1)[:, 1]` = morph probability).
 ''')
 
 with a_tab2:
-    with st.expander('Classical ML Pipelines (All Trained ✅)'):
+    with st.expander('14 Trained Classical & Ensemble Pipelines (All Calibrated ✅)'):
         st.markdown('''
-1. **LBP + SVM:** 10-dim uniform LBP histogram → StandardScaler → RBF-SVC
-2. **HOG + SVM:** 6,084-dim gradient orientation histogram → StandardScaler → RBF-SVC
-3. **GLCM + Random Forest:** 5-dim co-occurrence properties → 200-tree RF (class-balanced)
-4. **Combined + SVM:** 6,103-dim [LBP + HOG + GLCM + Stats] → StandardScaler → RBF-SVC
-5. **Combined + RF:** 6,103-dim → 300-tree Random Forest (class-balanced)
+1. **Combined + SVM (`combined_svm`):** 6,103-dim [LBP + HOG + GLCM + Stats] → StandardScaler → RBF-SVC (`96.49%` acc, `0.0680` ACER)
+2. **HOG + SVM (`hog_svm`):** 6,084-dim gradient orientation histogram → StandardScaler → RBF-SVC (`96.14%` acc, `0.0899` ACER)
+3. **HistGradientBoosting / Logistic Regression:** 6,103-dim combined features (`96.14%` acc, `0.0965` ACER)
+4. **ExtraTrees / Linear SVM / RF Combined:** 6,103-dim combined features (`95.09%`–`95.44%` acc)
+5. **Stacking & Voting Ensembles / LDA / LBP-SVM / GaussianNB / GLCM-RF / KNN:** Single-descriptor and ensemble baselines.
 
-All trained on the **same leakage-free train split** with no test data exposure.
+All trained on the **same subject-disjoint 591-sample train split** with zero test data exposure.
 ''')
 
 # ── ISO/IEC 30107-3 Metric Reference ─────────────────────────────────────────

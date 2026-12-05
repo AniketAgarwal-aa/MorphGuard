@@ -18,15 +18,36 @@ class FacePreprocessor:
         cascade=cv2.data.haarcascades+"haarcascade_frontalface_default.xml"
         self.detector=cv2.CascadeClassifier(cascade)
     def load(self, source):
+        raw_bytes = None
         if isinstance(source, (bytes, bytearray)):
-            img = cv2.imdecode(np.frombuffer(source, np.uint8), cv2.IMREAD_COLOR)
+            raw_bytes = bytes(source)
         elif isinstance(source, str) or hasattr(source, '__fspath__'):
-            img = cv2.imread(str(source), cv2.IMREAD_COLOR)
+            from pathlib import Path
+            p = Path(source)
+            if p.exists():
+                raw_bytes = p.read_bytes()
+            else:
+                raise ValueError("Invalid or unsupported image")
         elif hasattr(source, 'read'):
-            img = cv2.imdecode(np.frombuffer(source.read(), np.uint8), cv2.IMREAD_COLOR)
+            raw_bytes = source.read()
         else:
             raise ValueError("Unsupported image source type")
-        if img is None or img.size == 0: raise ValueError("Invalid or unsupported image")
+
+        if not raw_bytes:
+            raise ValueError("Invalid or unsupported image")
+
+        img = None
+        try:
+            import io
+            from PIL import Image, ImageOps
+            with Image.open(io.BytesIO(raw_bytes)) as pil_img:
+                pil_img = ImageOps.exif_transpose(pil_img).convert("RGB")
+                img = cv2.cvtColor(np.asarray(pil_img), cv2.COLOR_RGB2BGR)
+        except Exception:
+            img = cv2.imdecode(np.frombuffer(raw_bytes, np.uint8), cv2.IMREAD_COLOR)
+
+        if img is None or img.size == 0:
+            raise ValueError("Invalid or unsupported image")
         return img
     def detect(self, bgr):
         gray=cv2.cvtColor(bgr,cv2.COLOR_BGR2GRAY)

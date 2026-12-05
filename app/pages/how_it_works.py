@@ -72,9 +72,9 @@ steps = [
 for number, title, body in steps:
     st.markdown(
         f'<div class="progress-card" style="margin:.7rem 0">'
-        f'<span class="eyebrow" style="color:#35d1c4;font-size:.85rem;font-weight:800">STAGE {number}</span>'
+        f'<span class="eyebrow" style="font-size:.85rem;font-weight:800">STAGE {number}</span>'
         f'<h3 style="margin:.3rem 0 .5rem 0">{title}</h3>'
-        f'<p style="color:#c8dce9;font-size:.92rem;line-height:1.6;margin:0">{body}</p>'
+        f'<p style="font-size:.92rem;line-height:1.6;margin:0;opacity:0.9">{body}</p>'
         f'</div>',
         unsafe_allow_html=True
     )

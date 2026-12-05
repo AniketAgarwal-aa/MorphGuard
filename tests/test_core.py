@@ -234,3 +234,25 @@ def test_prediction_service_demo_inference():
             assert res['status'] == 'SUCCESS'
             assert res['score'] >= 0.0
             assert res['state'] == 'GENUINE'
+
+def test_preprocessor_exif_orientation():
+    import io
+    import numpy as np
+    from PIL import Image
+    from morphguard.preprocessing import FacePreprocessor
+
+    # Create 40x20 image with EXIF Orientation=6 (90 deg CW -> should transpose to 20x40 height x width)
+    arr = np.zeros((20, 40, 3), dtype=np.uint8)
+    pil_img = Image.fromarray(arr)
+    exif = pil_img.getexif()
+    exif[274] = 6  # Orientation tag = Rotate 90 CW
+    buf = io.BytesIO()
+    pil_img.save(buf, format='JPEG', exif=exif)
+    loaded = FacePreprocessor().load(buf.getvalue())
+    assert loaded.shape[:2] == (40, 20)
+
+def test_streamlit_app_startup_runtime():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file('app/main.py', default_timeout=30)
+    at.run()
+    assert len(at.exception) == 0, f"App startup raised exceptions: {[e.message for e in at.exception]}"

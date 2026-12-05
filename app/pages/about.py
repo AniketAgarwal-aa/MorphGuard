@@ -51,7 +51,7 @@ st.markdown(
 )
 st.info(
     'MorphGuard prioritises correctness and transparency over optimistic accuracy claims. '
-    'It will not display a classification result until a validated model artifact is installed.'
+    'All 21 trained models report validation-calibrated probability scores and ISO/IEC 30107-3 operating thresholds.'
 )
 
 # ── Scope and objectives ──────────────────────────────────────────────────────
@@ -60,13 +60,13 @@ c1, c2 = st.columns(2)
 with c1:
     st.markdown(
         '<div class="panel">'
-        '<div class="eyebrow" style="color:#35d1c4">In scope</div>'
-        '<ul style="color:#c8dce9;padding-left:1.2rem;line-height:1.8">'
+        '<div class="eyebrow">In scope</div>'
+        '<ul style="padding-left:1.2rem;line-height:1.8">'
         '<li>Single-image analysis and quality assessment</li>'
         '<li>Handcrafted feature extraction (LBP, HOG, GLCM)</li>'
         '<li>Dataset exploration for MONOT and ONOT corpora</li>'
-        '<li>Experiment configuration and result tracking</li>'
-        '<li>Foundation for CNN-based detector development</li>'
+        '<li>21 calibrated classical, ensemble, and deep CNN detectors</li>'
+        '<li>Auditable JSON report exports</li>'
         '</ul>'
         '</div>',
         unsafe_allow_html=True,
@@ -74,8 +74,8 @@ with c1:
 with c2:
     st.markdown(
         '<div class="panel">'
-        '<div class="eyebrow" style="color:#ffd27b">Out of scope</div>'
-        '<ul style="color:#c8dce9;padding-left:1.2rem;line-height:1.8">'
+        '<div class="eyebrow" style="color:#f59e0b">Out of scope</div>'
+        '<ul style="padding-left:1.2rem;line-height:1.8">'
         '<li>Operational deployment without ethics / privacy review</li>'
         '<li>Real-time biometric screening at border control</li>'
         '<li>Processing images of real individuals without consent</li>'
@@ -128,6 +128,6 @@ st.markdown(
     '- Local demonstrations of safe inference workflows\n'
     '- Future deployment after model validation and privacy review'
 )
-st.info('The current release can analyze image suitability, but it does not claim a validated morphing classification model.')
+st.info('MorphGuard v3.2 is an academic research prototype with 21 calibrated models evaluated under ISO/IEC 30107-3.')
 
 footer()

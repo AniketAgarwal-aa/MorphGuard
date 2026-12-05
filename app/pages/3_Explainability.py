@@ -44,15 +44,22 @@ with st.expander('▾ View Complete Feature Architecture Specifications'):
 
 st.markdown('---')
 
-# ── Load feature cache ────────────────────────────────────────────────────────
+# ── Load feature cache (with graceful cloud fallback) ─────────────────────────
 cache = ROOT / 'data/cache/image_features'
-if not cache.exists():
-    empty_state('No feature cache found', 'Run the feature extraction pipeline to populate the cache.')
-    st.stop()
+shards = sorted(cache.glob('features_*.npz')) if cache.exists() else []
 
-shards = sorted(cache.glob('features_*.npz'))
 if not shards:
-    empty_state('No feature shards found', 'No features_*.npz files found in the cache directory.')
+    ea_path = ROOT / 'data/metadata/exploratory_analysis.json'
+    ea = json.loads(ea_path.read_text(encoding='utf-8')) if ea_path.exists() else {}
+    st.info(
+        'Interactive PCA shard exploration runs on the full 3.39 GB local feature cache. '
+        'In lightweight cloud deployments without the raw feature shards, aggregate corpus statistics are displayed below.'
+    )
+    c1, c2, c3 = st.columns(3)
+    with c1: metric_card('TOTAL CACHED CORPUS', f"{ea.get('total_images', 46792):,}", 'MONOT + ONOT')
+    with c2: metric_card('FEATURE DIMENSIONS', '6,103', 'LBP (10) + HOG (6,084) + GLCM (5) + Stats (4)')
+    with c3: metric_card('SUBJECT GROUPS', f"{ea.get('subject_group_sizes', {}).get('groups', 'N/A')}", 'Identity-disjoint splits')
+    footer()
     st.stop()
 
 @st.cache_data(show_spinner=False)
@@ -61,8 +68,8 @@ def load_feature_analysis_data():
     summary_info = json.loads(summary_file.read_text(encoding='utf-8')) if summary_file.exists() else {}
     n_total_cached = summary_info.get('feature_records', 46792)
 
-    # Subsample across shards for efficient, responsive PCA & histograms (limit ~1,500 samples)
-    stride = max(1, len(shards) // 15)
+    # Subsample across shards for fast, responsive PCA & histograms (limit ~500 samples)
+    stride = max(1, len(shards) // 5)
     selected_shards = shards[::stride]
     
     all_X, all_lbp, all_hog, all_glcm, all_stats, all_paths = [], [], [], [], [], []
@@ -81,7 +88,7 @@ def load_feature_analysis_data():
                     all_glcm.append(z['glcm'][:k].astype(np.float32))
                 if 'stats' in z:
                     all_stats.append(z['stats'][:k].astype(np.float32))
-                if sum(len(x) for x in all_X) >= 1500:
+                if sum(len(x) for x in all_X) >= 500:
                     break
         except Exception:
             continue

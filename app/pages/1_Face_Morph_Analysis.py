@@ -19,6 +19,7 @@ from app.components import (
 
 from morphguard.inference.hosted_models import resolve_model_artifact, ModelUnavailableError
 
+@st.cache_resource(show_spinner=False)
 def load_pipeline_model(name: str):
     """Load model with proper feature adapter or deep PyTorch adapter and calibrated threshold."""
     if not name or name == 'No approved model available':
@@ -169,13 +170,10 @@ def load_image_bytes(file_or_path):
         return None, None, 'File is empty (0 bytes).'
 
     try:
-        arr = np.asarray(bytearray(raw_bytes), dtype=np.uint8)
-        img_bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-        if img_bgr is None or img_bgr.size == 0:
-            return None, None, 'Invalid or corrupted image format. Unable to decode image data.'
+        img_bgr = FacePreprocessor().load(raw_bytes)
         return img_bgr, raw_bytes, None
     except Exception as exc:
-        return None, None, f'Image decoding error: {exc}'
+        return None, None, f'Invalid or corrupted image format. {exc}'
 
 accent = get_accent_color()
 
@@ -613,21 +611,28 @@ with tab_compare:
     with c_up1:
         st.markdown('**Image A (Original Candidate)**')
         comp_file_a = st.file_uploader('Upload Image A', type=['jpg', 'jpeg', 'png'], key='comp_a_file')
-        sample_btn_a = st.button('Load Sample A (Synthetic Genuine)', key='btn_load_sample_a')
+        if st.button('Load Sample A (Synthetic Genuine)', key='btn_load_sample_a'):
+            st.session_state['comp_sample_a'] = True
     with c_up2:
         st.markdown('**Image B (Morphed Candidate)**')
         comp_file_b = st.file_uploader('Upload Image B', type=['jpg', 'jpeg', 'png'], key='comp_b_file')
-        sample_btn_b = st.button('Load Sample B (Synthetic Morphed)', key='btn_load_sample_b')
+        if st.button('Load Sample B (Synthetic Morphed)', key='btn_load_sample_b'):
+            st.session_state['comp_sample_b'] = True
+
+    if comp_file_a is not None:
+        st.session_state['comp_sample_a'] = False
+    if comp_file_b is not None:
+        st.session_state['comp_sample_b'] = False
 
     source_a = comp_file_a
     source_b = comp_file_b
 
-    if sample_btn_a or (sample_choice == 'Sample A: Synthetic Genuine Demonstration' and not comp_file_a):
+    if source_a is None and (st.session_state.get('comp_sample_a') or 'Demo A' in sample_choice):
         sample_a_path = ROOT / 'app/assets/demo_samples/sample_a_synthetic_genuine.png'
         if sample_a_path.exists():
             source_a = sample_a_path
 
-    if sample_btn_b or (sample_choice == 'Sample B: Synthetic Morphed Demonstration' and not comp_file_b):
+    if source_b is None and (st.session_state.get('comp_sample_b') or 'Demo B' in sample_choice):
         sample_b_path = ROOT / 'app/assets/demo_samples/sample_b_synthetic_morph.png'
         if sample_b_path.exists():
             source_b = sample_b_path

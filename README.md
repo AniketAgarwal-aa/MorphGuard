@@ -169,7 +169,7 @@ pip install -r requirements.txt
 $env:PYTHONPATH = "src"  # Windows PowerShell
 # export PYTHONPATH="src" # Linux/macOS
 
-# Run PyTest regression suite (26/26 tests passing)
+# Run PyTest regression suite (30/30 tests passing)
 pytest tests/test_core.py tests/test_parity_regression.py -v
 
 # Run 14-page Streamlit compilation and inference tests
@@ -193,7 +193,7 @@ Open `http://localhost:8501` in your browser.
 
 ## 5. Application Structure & Navigation
 
-The Streamlit web interface is structured into **6 intuitive functional groups** containing **14 modular pages**:
+The Streamlit web interface is structured into **5 intuitive functional groups** containing **9 public pages**:
 
 ```text
 MorphGuard Navigation

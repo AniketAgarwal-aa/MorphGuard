@@ -558,34 +558,19 @@ def footer():
 
 
 def render_sidebar_controls():
-    """Render persistent sidebar footer with branding, version, theme toggle, and status indicator."""
+    """Render compact sidebar footer with accessible theme toggle."""
     with st.sidebar:
         st.markdown('---')
-        
-        # Current theme toggle
         current_theme = get_current_theme()
         theme_choice = st.radio(
-            'Application Theme',
-            options=['Dark Mode', 'Light Mode'],
+            'Theme',
+            options=['Dark', 'Light'],
             index=0 if current_theme == 'dark' else 1,
             horizontal=True,
             key='app_theme_radio'
         )
-        new_theme = 'dark' if theme_choice == 'Dark Mode' else 'light'
+        new_theme = 'dark' if theme_choice == 'Dark' else 'light'
         if new_theme != current_theme:
             st.session_state['theme'] = new_theme
             st.rerun()
-
-        # Status & Version panel
-        accent = '#35d1c4' if new_theme == 'dark' else '#0284c7'
-        st.markdown(
-            f'''<div style="background:rgba(2,132,199,0.08);border:1px solid rgba(2,132,199,0.22);border-radius:10px;padding:.75rem .85rem;margin-top:.5rem">
-              <div style="font-size:.78rem;font-weight:750;letter-spacing:0.06em;color:{accent}">MORPHGUARD V3.2</div>
-              <div style="font-size:.72rem;margin-top:3px;display:flex;align-items:center;gap:6px">
-                <span class="status-dot active"></span>
-                <span style="font-weight:600">Local Research Pipeline</span>
-              </div>
-              <div style="font-size:.68rem;opacity:.8;margin-top:4px">46,792 Images · 21 Calibrated Models</div>
-            </div>''',
-            unsafe_allow_html=True
-        )
+        st.caption('MorphGuard v3.2 · Research Edition')

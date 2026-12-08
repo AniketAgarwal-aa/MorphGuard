@@ -256,3 +256,26 @@ def test_streamlit_app_startup_runtime():
     at = AppTest.from_file('app/main.py', default_timeout=30)
     at.run()
     assert len(at.exception) == 0, f"App startup raised exceptions: {[e.message for e in at.exception]}"
+
+def test_missing_model_artifact_recovery():
+    from morphguard.inference.hosted_models import resolve_model_artifact, ModelUnavailableError
+    from morphguard.inference import InferenceService
+    import pytest
+    with pytest.raises(ModelUnavailableError):
+        resolve_model_artifact('nonexistent_model_xyz_999')
+    svc = InferenceService(model=None)
+    assert svc.model is None
+
+def test_two_image_feature_comparison_independence():
+    import numpy as np
+    from morphguard.feature_extraction import extract_features
+    from morphguard.inference import compare_vectors
+    rng = np.random.default_rng(7)
+    img_a = rng.integers(30, 120, size=(224, 224, 3), dtype=np.uint8)
+    img_b = rng.integers(140, 230, size=(224, 224, 3), dtype=np.uint8)
+    fa = extract_features(img_a)
+    fb = extract_features(img_b)
+    res = compare_vectors(fa['combined'], fb['combined'])
+    assert res['finite'] is True
+    assert res['absolute_difference_mean'] > 0.0
+    assert res['cosine_similarity'] < 1.0

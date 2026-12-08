@@ -19,7 +19,7 @@ from app.components import (
 
 from morphguard.inference.hosted_models import resolve_model_artifact, ModelUnavailableError
 
-@st.cache_resource(show_spinner=False)
+@st.cache_resource(max_entries=3, show_spinner=False)
 def load_pipeline_model(name: str):
     """Load model with proper feature adapter or deep PyTorch adapter and calibrated threshold."""
     if not name or name == 'No approved model available':

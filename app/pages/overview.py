@@ -1,5 +1,4 @@
 from pathlib import Path
-import json
 import sys
 import streamlit as st
 
@@ -8,95 +7,38 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'src'))
 
 from app.components import (
-    inject_css, page_header, metric_card,
-    section_title, footer, get_accent_color
+    inject_css, page_header, section_title, footer, get_accent_color
 )
 
 inject_css()
 
-# Load processing summary
-_proc_path = ROOT / 'data/cache/image_features/processing_summary.json'
-_proc = {}
-if _proc_path.exists():
-    try:
-        _proc = json.loads(_proc_path.read_text(encoding='utf-8'))
-    except Exception:
-        pass
-
-# Load registry count
-_reg_path = ROOT / 'models/metadata/model_registry.json'
-_reg_count = 21
-if _reg_path.exists():
-    try:
-        _reg = json.loads(_reg_path.read_text(encoding='utf-8'))
-        _reg_count = len(_reg.get('models', []))
-    except Exception:
-        pass
-
 page_header(
     'BIOMETRIC PRESENTATION ATTACK DETECTION',
-    'Executive System Dashboard',
-    'Comprehensive facial morph attack detection, multi-model evaluation, and biometric dataset intelligence platform.',
+    'MorphGuard Research Platform',
+    'Facial morph attack detection using multi-scale texture descriptors and deep neural networks calibrated under ISO/IEC 30107-3.',
 )
 
-# ── Primary Actions Hero ─────────────────────────────────────────────────────
-hero_left, hero_right = st.columns([1.6, 1])
-with hero_left:
-    st.markdown('### Automated Morph Attack Analysis & Research Governance')
-    st.write(
-        'MorphGuard integrates facial quality assurance, multi-scale texture extraction (6,103D), '
-        'and deep neural network inference into a unified platform. All 21 classical, ensemble, and deep '
-        'learning architectures have been calibrated on independent validation data under ISO/IEC 30107-3 '
-        'without subject identity leakage.'
-    )
-    b1, b2 = st.columns(2)
-    with b1:
-        if st.button('🚀 Launch Face Analysis', type='primary', use_container_width=True, key='hero_btn_analyze'):
-            st.switch_page('pages/1_Face_Morph_Analysis.py')
-    with b2:
-        if st.button('📊 Model Benchmarks', use_container_width=True, key='hero_btn_bench'):
-            st.switch_page('pages/2_Model_Comparison.py')
+# ── Primary Call to Action ───────────────────────────────────────────────────
+st.write(
+    'Upload a facial portrait to run face localization, image quality checks, and morph attack detection '
+    'across 21 calibrated classical, ensemble, and deep learning models.'
+)
+if st.button('Start Face Analysis', type='primary', key='hero_btn_analyze'):
+    st.switch_page('pages/1_Face_Morph_Analysis.py')
 
-with hero_right:
-    st.markdown(
-        f'''<div class="panel" style="border-left: 4px solid {get_accent_color()}; padding: 1.1rem 1.25rem;">
-          <div class="eyebrow" style="color:{get_accent_color()}; font-weight:700">SYSTEM OPERATIONAL STATUS</div>
-          <h4 style="margin: 0.3rem 0 0.5rem 0;">v3.2 Production Research Build</h4>
-          <p style="font-size: 0.88rem; margin: 0; line-height: 1.6; opacity: 0.9;">
-            ✅ <b>21 Models Trained & Calibrated</b><br>
-            ✅ <b>46,792 Images Fully Cached (3.39 GB)</b><br>
-            ✅ <b>Zero Subject Identity Leakage</b><br>
-            ✅ <b>ISO/IEC 30107-3 Protocol Compliant</b>
-          </p>
-        </div>''',
-        unsafe_allow_html=True,
-    )
-
-# ── Key Performance Indicators ───────────────────────────────────────────────
+# ── Four Primary Category Cards ──────────────────────────────────────────────
 st.markdown('---')
-section_title('Core Platform Metrics')
-k1, k2, k3, k4 = st.columns(4)
-with k1:
-    metric_card('AUDITED DATASET', '46,792', '100% processed across MONOT & ONOT', 'ok')
-with k2:
-    metric_card('TRAINED MODELS', f'{_reg_count}', '14 Scikit-learn + 7 PyTorch CNNs', 'ok')
-with k3:
-    metric_card('TOP TEST ACCURACY', '96.49%', 'Combined SVM (ACER: 0.0680, ROC-AUC: 0.9878)', 'ok')
-with k4:
-    metric_card('TOP DEEP ACCURACY', '91.58%', 'EfficientNet-B0 (ACER: 0.0987, ROC-AUC: 0.9631)', 'ok')
+section_title('Explore MorphGuard')
 
-# ── Streamlined 4-Category Navigation Cards ──────────────────────────────────
-st.markdown('---')
-section_title('Platform Modules', 'Explore key functional areas of the MorphGuard platform.')
-
+accent = get_accent_color()
 col1, col2 = st.columns(2)
 
 with col1:
     st.markdown(
-        f'''<div class="panel" style="border-top: 3px solid {get_accent_color()}; min-height: 160px;">
-          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">🔍 Tools & Face Analysis</div>
+        f'''<div class="panel" style="border-top: 3px solid {accent}; min-height: 145px;">
+          <div style="font-size:1.1rem; font-weight:750; margin-bottom: 0.4rem;">🔍 Tools</div>
           <p style="font-size:0.88rem; opacity:0.85; line-height:1.5;">
-            Perform single-image morph attack detection or side-by-side comparative analysis. Includes OpenCV face localization, quality evaluation, and 6,103D feature extraction.
+            Single-image morph attack detection and side-by-side two-image comparison with quality advisories and JSON report exports.
           </p>
         </div>''',
         unsafe_allow_html=True
@@ -104,13 +46,13 @@ with col1:
     if st.button('Open Face Morph Analysis', use_container_width=True, key='card_tools_btn'):
         st.switch_page('pages/1_Face_Morph_Analysis.py')
 
-    st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
+    st.markdown('<div style="height: 12px;"></div>', unsafe_allow_html=True)
 
     st.markdown(
-        f'''<div class="panel" style="border-top: 3px solid {get_accent_color()}; min-height: 160px;">
-          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">📁 Datasets & Methodology</div>
+        f'''<div class="panel" style="border-top: 3px solid {accent}; min-height: 145px;">
+          <div style="font-size:1.1rem; font-weight:750; margin-bottom: 0.4rem;">📁 Datasets</div>
           <p style="font-size:0.88rem; opacity:0.85; line-height:1.5;">
-            Explore the 46,792 biometric image corpus across MONOT and ONOT datasets, inspect identity-disjoint partition graphs, and review ISO/IEC 30107-3 methodology.
+            Explore aggregate statistics across 46,792 MONOT and ONOT biometric records, identity-disjoint splits, and detection methodology.
           </p>
         </div>''',
         unsafe_allow_html=True
@@ -120,10 +62,10 @@ with col1:
 
 with col2:
     st.markdown(
-        f'''<div class="panel" style="border-top: 3px solid {get_accent_color()}; min-height: 160px;">
-          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">📊 Models & Benchmarks</div>
+        f'''<div class="panel" style="border-top: 3px solid {accent}; min-height: 145px;">
+          <div style="font-size:1.1rem; font-weight:750; margin-bottom: 0.4rem;">📊 Models</div>
           <p style="font-size:0.88rem; opacity:0.85; line-height:1.5;">
-            Evaluate all 21 trained models with ROC curves, DET curves, ISO/IEC 30107-3 APCER/BPCER operating points, and feature space explainability.
+            Compare all 21 trained models on the 285-sample held-out test split with APCER, BPCER, ACER, ROC-AUC, and feature-space insights.
           </p>
         </div>''',
         unsafe_allow_html=True
@@ -131,13 +73,13 @@ with col2:
     if st.button('Open Model Benchmark', use_container_width=True, key='card_models_btn'):
         st.switch_page('pages/2_Model_Comparison.py')
 
-    st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
+    st.markdown('<div style="height: 12px;"></div>', unsafe_allow_html=True)
 
     st.markdown(
-        f'''<div class="panel" style="border-top: 3px solid {get_accent_color()}; min-height: 160px;">
-          <div style="font-size:1.15rem; font-weight:750; margin-bottom: 0.4rem;">ℹ️ About & System Architecture</div>
+        f'''<div class="panel" style="border-top: 3px solid {accent}; min-height: 145px;">
+          <div style="font-size:1.1rem; font-weight:750; margin-bottom: 0.4rem;">ℹ️ About</div>
           <p style="font-size:0.88rem; opacity:0.85; line-height:1.5;">
-            Learn about project motivation, the 7-stage processing workflow, operational limitations, ethical safeguards, and public repository links.
+            Review project scope, the 7-stage processing architecture, domain-shift limitations, privacy safeguards, and public repositories.
           </p>
         </div>''',
         unsafe_allow_html=True
@@ -146,10 +88,11 @@ with col2:
         st.switch_page('pages/about.py')
 
 st.markdown('---')
+st.caption('21 calibrated models (top: Combined SVM, 96.49% test accuracy, 0.0680 ACER) · 46,792 audited MONOT/ONOT records.')
 c_gh, c_hf = st.columns(2)
 with c_gh:
-    st.link_button('📂 View GitHub Source Repository', 'https://github.com/AniketAgarwal-aa/MorphGuard', use_container_width=True)
+    st.link_button('GitHub Source Repository', 'https://github.com/AniketAgarwal-aa/MorphGuard', use_container_width=True)
 with c_hf:
-    st.link_button('🤗 View Hugging Face Model Hub', 'https://huggingface.co/AniketAgarwal-aa/MorphGuard-Models', use_container_width=True)
+    st.link_button('Hugging Face Model Hub', 'https://huggingface.co/AniketAgarwal-aa/MorphGuard-Models', use_container_width=True)
 
 footer()

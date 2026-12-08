@@ -20,13 +20,13 @@ A comprehensive end-to-end audit and repair pass was completed across the datase
   - Restricted manifests (`reviewed_label_manifest.csv`, `annotation_inventory.csv`) and raw feature caches (`data/cache/`) are **not tracked in Git** and remain private.
 - **Preprocessing & Inference Fixes:**
   - Added EXIF orientation handling (`PIL.ImageOps.exif_transpose`) in `src/morphguard/preprocessing/pipeline.py` so rotated camera/smartphone JPEGs are oriented upright before Haar cascade face detection, and synchronized `app/pages/1_Face_Morph_Analysis.py` display decoding with `FacePreprocessor.load()`.
-  - Added `@st.cache_resource` on `load_pipeline_model()` to prevent repeated disk/HF reloads on widget interactions.
-  - Fixed Tab 2 (`Original-versus-Morphed Comparison`) sample selection state bug (`st.session_state['comp_sample_a']` / `comp_sample_b`) and `sample_choice` string mismatch.
+  - Added `@st.cache_resource(max_entries=3)` on `load_pipeline_model()` to prevent unbounded memory growth on Streamlit Cloud when switching across models, unified image decoding through `FacePreprocessor().load()`, and fixed Tab 2 (`Original-versus-Morphed Comparison`) sample button state (`st.session_state['comp_sample_a']` / `comp_sample_b`) and `sample_choice` matching.
 - **Website Redesign & Runtime Fixes (9 Public Pages):**
   - Replaced all `:material/...:` icon shortcodes in `app/main.py` with universal Unicode emojis to eliminate `StreamlitAPIException` startup crashes across Streamlit versions.
-  - Streamlined public sidebar navigation into **5 clean groups** (`Home`, `Tools`, `Models`, `Datasets`, `About`) covering **9 public pages**, completely removing internal administration pages (`annotation_review.py`, `datasets.py`) and redundant documentation pages from public navigation.
-  - Fixed `app/pages/3_Explainability.py` (>30s timeout locally due to loading 15 large `.npz` shards, and dead-end empty state on Streamlit Cloud without local shards): capped local sampling to ~500 samples (`3.97s` runtime) and added a graceful fallback to `data/metadata/exploratory_analysis.json` when local feature shards are absent.
-  - Updated `app/pages/2_Model_Comparison.py` (added `Threshold (τ*)` and `ROC-AUC`, removed outdated contradictory "not validated" warning and stale "ready for training" tabs), `app/pages/about.py`, `app/pages/how_it_works.py`, and `app/pages/7_Limitations_And_Info.py` (removed stale prototype disclaimers and fixed Light Mode text contrast).
+  - Streamlined public sidebar navigation into **5 clean groups** (`Home`, `Tools`, `Models`, `Datasets`, `About`) covering **9 public pages**, removed decorative sidebar status badges (`app/components/ui.py`), and streamlined `app/pages/overview.py` to a focused hero CTA + 4 category cards (`Tools`, `Models`, `Datasets`, `About`).
+  - Completely removed internal administration pages (`annotation_review.py`, `datasets.py`) and redundant documentation pages from public navigation.
+  - Fixed `app/pages/3_Explainability.py` (>30s timeout locally due to loading 15 large `.npz` shards, and dead-end empty state on Streamlit Cloud without local shards): capped local sampling to ~500 samples (`2.67s` runtime) and added a graceful fallback to `data/metadata/exploratory_analysis.json` when local feature shards are absent.
+  - Updated `app/pages/2_Model_Comparison.py` (added framework filter, metric sorting, `Threshold (τ*)` and `ROC-AUC`, class-imbalance note for the 285-sample test split, and removed outdated contradictory notices), `app/pages/about.py`, `app/pages/how_it_works.py`, and `app/pages/7_Limitations_And_Info.py` (removed stale prototype disclaimers and fixed Light Mode text contrast).
 
 ---
 
@@ -48,7 +48,7 @@ All **21 trained models** (14 scikit-learn classical/ensemble + 7 PyTorch CNNs) 
 
 | Check | Scope | Result |
 | :--- | :--- | :--- |
-| **PyTest Suite** | `tests/test_core.py`, `tests/test_parity_regression.py` | **30/30 PASSED** (32.21s) |
+| **PyTest Suite** | `tests/test_core.py`, `tests/test_parity_regression.py` | **32/32 PASSED** |
 | **Streamlit Runtime (`AppTest`)** | `app/main.py` + all 9 public pages | **9/9 Pages Passed, 0 Exceptions** |
 | **Page Syntax & Edge-Case Suite** | `scripts/run_acceptance_tests.py` | **14/14 Pages Compiled OK; Failure Paths Passed** |
 | **Production Parity Audit** | `scripts/verify_full_production_parity.py` | **21/21 Models Verified** |

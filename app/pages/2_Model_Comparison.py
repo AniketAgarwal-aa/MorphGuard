@@ -47,27 +47,45 @@ st.markdown('---')
 # ── Live Model Registry Table ─────────────────────────────────────────────────
 section_title('Canonical 21-Model Benchmark (Held-Out Test Split)')
 
+f_col1, f_col2 = st.columns(2)
+with f_col1:
+    fw_filter = st.selectbox('Filter by Framework', ['All', 'scikit-learn', 'PyTorch'])
+with f_col2:
+    sort_by = st.selectbox('Sort by Metric', ['ACER (Lowest Best)', 'Accuracy (Highest Best)', 'ROC-AUC (Highest Best)'])
+
 rows = []
 for m in registry_models:
+    fw = m.get('framework', '—')
+    if fw_filter != 'All' and fw != fw_filter:
+        continue
     met = m.get('metrics', {})
-    trained = m.get('training_status') == 'trained'
     thresh = m.get('calibrated_threshold')
     rows.append({
         'Model': m.get('model_name', '—'),
-        'Framework': m.get('framework', '—'),
+        'Framework': fw,
         'Input': m.get('feature_key', '—')[:24],
-        'Threshold (τ*)': f"{thresh:.4f}" if isinstance(thresh, (int, float)) else '—',
-        'Accuracy': f"{met.get('accuracy', '—'):.4f}" if isinstance(met.get('accuracy'), float) else '—',
-        'ROC-AUC': f"{met.get('roc_auc', '—'):.4f}" if isinstance(met.get('roc_auc'), float) else '—',
-        'APCER': f"{met.get('apcer', '—'):.4f}" if isinstance(met.get('apcer'), float) else '—',
-        'BPCER': f"{met.get('bpcer', '—'):.4f}" if isinstance(met.get('bpcer'), float) else '—',
-        'ACER': f"{met.get('acer', '—'):.4f}" if isinstance(met.get('acer'), float) else '—',
+        'Threshold (τ*)': round(float(thresh), 4) if isinstance(thresh, (int, float)) else None,
+        'Accuracy': round(float(met.get('accuracy')), 4) if isinstance(met.get('accuracy'), float) else None,
+        'ROC-AUC': round(float(met.get('roc_auc')), 4) if isinstance(met.get('roc_auc'), float) else None,
+        'APCER': round(float(met.get('apcer')), 4) if isinstance(met.get('apcer'), float) else None,
+        'BPCER': round(float(met.get('bpcer')), 4) if isinstance(met.get('bpcer'), float) else None,
+        'ACER': round(float(met.get('acer')), 4) if isinstance(met.get('acer'), float) else None,
     })
 
 if rows:
     df = pd.DataFrame(rows)
+    if sort_by == 'ACER (Lowest Best)':
+        df = df.sort_values('ACER', ascending=True, na_position='last')
+    elif sort_by == 'Accuracy (Highest Best)':
+        df = df.sort_values('Accuracy', ascending=False, na_position='last')
+    else:
+        df = df.sort_values('ROC-AUC', ascending=False, na_position='last')
     st.dataframe(df, use_container_width=True, hide_index=True)
-    st.caption('Evaluated on 285 subject-disjoint test samples (228 morphed, 57 genuine). Thresholds τ* calibrated exclusively on the 321-sample validation split.')
+    st.caption(
+        'Evaluated on 285 subject-disjoint test samples (228 morphed / 80%, 57 genuine / 20%). '
+        'Because of class imbalance, ACER = (APCER + BPCER) / 2 and ROC-AUC are more informative than raw accuracy alone. '
+        'Thresholds τ* were calibrated exclusively on the independent 321-sample validation split.'
+    )
 
 st.info(
     '🛡️ **RESEARCH SAFEGUARD:** Metrics shown are evaluated on the 285 held-out test samples with zero '

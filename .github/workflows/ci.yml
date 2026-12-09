@@ -1,0 +1,38 @@
+name: MorphGuard CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile all Streamlit app scripts
+        run: |
+          python -m py_compile app/main.py app/components/*.py app/pages/*.py
+
+      - name: Run public-safe PyTest suite & Streamlit AppTest startup check
+        env:
+          PYTHONPATH: src
+        run: |
+          pytest tests/test_core.py -v -k "not feature_cache_validation_output and not inference_accepts_pathlike_source and not annotation_pilot_evidence_package"

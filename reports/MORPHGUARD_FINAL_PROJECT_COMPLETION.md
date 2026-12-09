@@ -42,6 +42,9 @@ All **21 trained models** (14 scikit-learn classical/ensemble + 7 PyTorch CNNs) 
   - 15 real `MORPHED` test images: `{'MORPHED': 15}`
   - Confirms `predict_proba` class ordering and threshold comparison are functioning properly; elevated `MORPHED` predictions on casual webcam/selfie uploads reflect genuine **domain shift** from ICAO Doc 9303 / MONOT/ONOT passport portrait conditions rather than an inference bug.
 
+- **21/21 Live Model Inference Verification:** Every one of the 21 registered models (14 scikit-learn + 7 PyTorch) was loaded from disk and executed on CPU with finite probability scores and calibrated thresholds (`ALL 21/21 MODELS LOADED AND INFERRED SUCCESSFULLY`).
+- **CI/CD & Kaggle Publisher Hardening:** Added `.github/workflows/ci.yml` (Python 3.10 & 3.12 compilation and public-safe PyTest suite) and updated `scripts/publish_to_kaggle.py` to support modern `kagglehub.whoami()` / `KAGGLE_API_TOKEN` authentication alongside legacy `kaggle.json` and `KAGGLE_USERNAME`/`KAGGLE_KEY`.
+
 ---
 
 ## 3. Automated Verification Results

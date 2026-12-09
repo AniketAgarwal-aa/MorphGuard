@@ -50,7 +50,21 @@ def resolve_kaggle_identity():
     if env_user and env_key:
         return env_user, "environment variables (KAGGLE_USERNAME, KAGGLE_KEY)"
 
-    # 3. Check KaggleApi client authentication
+    # 3. Check kagglehub modern authentication (KAGGLE_API_TOKEN / kaggle auth login)
+    try:
+        import kagglehub
+        if hasattr(kagglehub, "whoami"):
+            info = kagglehub.whoami()
+            if isinstance(info, dict) and info.get("username"):
+                return info["username"], "kagglehub.whoami() (KAGGLE_API_TOKEN / stored auth)"
+        from kagglehub.auth import get_kaggle_credentials
+        creds = get_kaggle_credentials()
+        if creds and getattr(creds, "username", None):
+            return creds.username, "kagglehub.auth.get_kaggle_credentials()"
+    except Exception:
+        pass
+
+    # 4. Check KaggleApi client authentication
     try:
         from kaggle.api.kaggle_api_extended import KaggleApi
         api = KaggleApi()

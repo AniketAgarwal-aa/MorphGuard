@@ -1,12 +1,12 @@
 # MorphGuard V3.2 — Final Project Completion Report
 
-**Completion Status:** `READY FOR USER ACCEPTANCE`  
-**Date:** 2026-12-05  
+**Completion Status:** `PARTIALLY COMPLETE`  
+**Date:** 2026-12-11  
 **Repository:** [AniketAgarwal-aa/MorphGuard](https://github.com/AniketAgarwal-aa/MorphGuard) (`master`)  
 **Preserved Release Tag:** `v3.2` (`c17561db41dae9d5f154c4c8093bfcf2b64f6b16`)  
 **Hugging Face Model Hub:** [AniketAgarwal-aa/MorphGuard-Models](https://huggingface.co/AniketAgarwal-aa/MorphGuard-Models) (**PUBLIC**, revision `ca3e7399924818e118b464d145b06b95a9e7e898`)  
 **Live Streamlit Application:** [https://morphguard.streamlit.app/](https://morphguard.streamlit.app/)  
-**Kaggle Models Status:** Locally staged & verified in `models/kaggle_export/` (~280 MB); remote publication **BLOCKED** (missing `~/.kaggle/kaggle.json` or `KAGGLE_USERNAME`/`KAGGLE_KEY` credentials).
+**Kaggle Models Status:** Locally staged & verified in `models/kaggle_export/` (~280 MB); remote publication **BLOCKED** (missing `KAGGLE_API_TOKEN`, `~/.kaggle/kaggle.json`, or `KAGGLE_USERNAME`/`KAGGLE_KEY`).
 
 ---
 
@@ -63,7 +63,21 @@ All **21 trained models** (14 scikit-learn classical/ensemble + 7 PyTorch CNNs) 
 
 ---
 
-## 4. Remaining External Blockers & User Final Check
+## 4. User-Specified Three-Image Acceptance Findings (Privacy-Safe Summary)
+
+Evaluated locally via `scripts/verify_user_acceptance_images.py` (raw photos and `reports/private/user_acceptance_report.json` remain private and ignored by Git):
+
+- **Genuine Image A** (`150×200` compressed messaging JPEG, `suitable=True`): `combined_svm` produced `P(morph)=0.0112` (raw SVM margin `-0.6141`, `P(genuine)=0.9888`), crossing $\tau^* = 0.0051$ → **`MORPHED` (False Positive)**. Across all 21 models: 3 predicted `GENUINE` (`glcm_rf`, `knn`, `lbp_svm`), 18 predicted `MORPHED`.
+- **Genuine Image B** (`3120×4160` smartphone JPEG, `blur_variance=9.47`, `suitable=False`): `combined_svm` produced `P(morph)=0.0193` (raw SVM margin `-0.5273`, `P(genuine)=0.9807`), crossing $\tau^* = 0.0051$ → **`MORPHED` (False Positive)**. Across all 21 models: 21/21 predicted `MORPHED`.
+- **AI Face-Swapped Image C** (`150×200` JPEG): `combined_svm` produced `P(morph)=0.0143` (margin `-0.5756`) → `MORPHED` (17/21 models predicted `MORPHED`, 4 predicted `GENUINE`).
+- **Root-Cause & Scope Assessment:**
+  1. **No Software/Calibration Bug:** `combined_svm` class ordering `[0, 1]`, feature extraction, and $\tau^*=0.0051$ match the canonical 285-sample benchmark (`96.49%`). However, $\tau^*=0.0051$ (`0.51%`) was calibrated on standardized MONOT/ONOT portraits; heavily compressed `150×200` thumbnails and blurred casual photos shift Platt-scaled probabilities from `<0.003` to `0.011–0.019`, triggering false positives even when raw SVM margins are negative.
+  2. **Face-Swap Scope:** AI face-swapping is a distinct manipulation family outside the validated MONOT/ONOT morph-detection training scope; morph-detector outputs on face-swapped inputs do not constitute validated face-swap detection.
+  3. **UI Alignment:** Removed the unvalidated `'FLAGGED / QUALITY DEGRADED'` third label in `app/pages/1_Face_Morph_Analysis.py` so the displayed verdict strictly matches `InferenceService` (`GENUINE` / `MORPHED`), with quality warnings shown separately.
+
+---
+
+## 5. Remaining External Blockers & User Final Check
 
 1. **Kaggle Publication (Blocked by Credentials):** Configure `~/.kaggle/kaggle.json` or `KAGGLE_USERNAME` / `KAGGLE_KEY`, then run `.\.venv\Scripts\python.exe scripts/publish_to_kaggle.py`.
 2. **Live Browser Acceptance:** Open [https://morphguard.streamlit.app/](https://morphguard.streamlit.app/) in your browser, verify the 5-group sidebar (`Home`, `Tools`, `Models`, `Datasets`, `About`), test Dark/Light theme toggle, upload a face image on `Face Morph Analysis`, and verify Two-Image Comparison and JSON report download.

@@ -27,6 +27,8 @@ results/plots/
 *.log
 quarantine/
 reports/hf_model_table.txt
+reports/private/
+data/private/
 *.bak
 *.tmp
 .DS_Store

@@ -310,12 +310,7 @@ with tab_single:
             
             is_morphed = cur_state == 'MORPHED'
 
-            if not quality_pass and is_morphed:
-                classification_title = 'FLAGGED / QUALITY DEGRADED'
-                classification_sub = 'Potential Anomaly / Non-Standard Capture'
-                badge_color = '#f59e0b'
-                badge_icon = '⚠️'
-            elif is_morphed:
+            if is_morphed:
                 classification_title = 'MORPHED'
                 classification_sub = 'Potential Morph Attack'
                 badge_color = '#ef4444'

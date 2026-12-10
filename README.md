@@ -180,7 +180,14 @@ python scripts/verify_full_production_parity.py
 
 # Run Kaggle package dry-run verification
 python scripts/publish_to_kaggle.py --dry-run
+
+# Run private local user-image acceptance (paths kept local, never committed)
+python scripts/verify_user_acceptance_images.py --genuine "<path_a>" "<path_b>" --faceswap "<path_c>"
 ```
+
+### Scope & Domain Limitations
+- **Morph Attacks vs. AI Face Swaps:** MorphGuard models are trained and calibrated on conventional facial morphs (MONOT/ONOT). AI face-swapping is a distinct manipulation family outside the validated training scope.
+- **Acquisition Domain Shift:** Thresholds (e.g., Combined SVM $\tau^* = 0.0051$) were calibrated on standardized ICAO Doc 9303 / MONOT/ONOT portraits. Heavily compressed messaging-app thumbnails or blurred casual smartphone photos can shift texture scores across $\tau^*$ and trigger false positives.
 
 ### Launching the Streamlit Application Locally
 

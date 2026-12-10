@@ -51,7 +51,9 @@ All **21 trained models** (14 scikit-learn classical/ensemble + 7 PyTorch CNNs) 
 
 | Check | Scope | Result |
 | :--- | :--- | :--- |
-| **PyTest Suite** | `tests/test_core.py`, `tests/test_parity_regression.py` | **32/32 PASSED** |
+| **PyTest Suite (Local Full)** | `tests/test_core.py`, `tests/test_parity_regression.py` | **34/34 PASSED** (includes 5 `@pytest.mark.private_data` tests) |
+| **PyTest Suite (Public CI)** | `tests/test_core.py -m "not private_data"` | **26 passed, 5 deselected** |
+| **GitHub Actions CI (`48550790368`)** | [Run 48550790368](https://github.com/AniketAgarwal-aa/MorphGuard/actions/runs/48550790368) (`5cdd1de`) | **verify (3.10): SUCCESS** · **verify (3.12): SUCCESS** |
 | **Streamlit Runtime (`AppTest`)** | `app/main.py` + all 9 public pages | **9/9 Pages Passed, 0 Exceptions** |
 | **Page Syntax & Edge-Case Suite** | `scripts/run_acceptance_tests.py` | **14/14 Pages Compiled OK; Failure Paths Passed** |
 | **Production Parity Audit** | `scripts/verify_full_production_parity.py` | **21/21 Models Verified** |

@@ -11,3 +11,6 @@ requires-python = ">=3.10"
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = [
+    "private_data: tests requiring restricted local biometric manifests or feature caches absent from the public repository",
+]

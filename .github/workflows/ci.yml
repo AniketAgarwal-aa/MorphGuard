@@ -10,6 +10,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.12"]
 
@@ -31,8 +32,25 @@ jobs:
         run: |
           python -m py_compile app/main.py app/components/*.py app/pages/*.py
 
+      - name: Validate model registry & public documentation links
+        env:
+          PYTHONPATH: src
+        run: |
+          python -c "
+          import json
+          from pathlib import Path
+          reg = json.loads(Path('models/metadata/model_registry.json').read_text(encoding='utf-8'))
+          models = reg.get('models', [])
+          assert len(models) == 21, f'Expected 21 models, got {len(models)}'
+          for m in models:
+              assert m.get('model_name') and m.get('framework')
+              assert m.get('calibrated_threshold') is not None
+              assert len(m.get('artifact_sha256', '')) == 64
+          print('Registry schema verified: 21/21 models')
+          "
+
       - name: Run public-safe PyTest suite & Streamlit AppTest startup check
         env:
           PYTHONPATH: src
         run: |
-          pytest tests/test_core.py -v -k "not feature_cache_validation_output and not inference_accepts_pathlike_source and not annotation_pilot_evidence_package"
+          pytest tests/test_core.py -v -m "not private_data"

@@ -169,7 +169,7 @@ pip install -r requirements.txt
 $env:PYTHONPATH = "src"  # Windows PowerShell
 # export PYTHONPATH="src" # Linux/macOS
 
-# Run PyTest regression suite (32/32 tests passing)
+# Run PyTest regression suite (34/34 tests passing locally; use `-m "not private_data"` for public CI)
 pytest tests/test_core.py tests/test_parity_regression.py -v
 
 # Run 14-page Streamlit compilation and inference tests

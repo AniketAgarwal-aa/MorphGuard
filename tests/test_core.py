@@ -1,5 +1,6 @@
 from pathlib import Path
 import numpy as np
+import pytest
 from PIL import Image
 from morphguard.dataset.audit import read_onot_thresholds
 from morphguard.preprocessing import FacePreprocessor
@@ -56,6 +57,7 @@ def test_model_artifact_requires_approval(tmp_path):
     result=validate_artifact(model,meta)
     assert not result['valid'] and any('approved' in e for e in result['errors'])
 
+@pytest.mark.private_data
 def test_annotation_inventory_is_pending_and_unapproved():
     import csv, json
     from pathlib import Path
@@ -100,6 +102,7 @@ def test_group_split_fixture_uses_approved_rows_only(tmp_path):
     summary=create_group_splits(manifest,tmp_path/'splits',seed=1,project_root=tmp_path)
     assert sum(summary['rows'].values())==6 and (tmp_path/'splits/split_validation_report.json').exists()
 
+@pytest.mark.private_data
 def test_targeted_review_batch_is_pending_and_stratified():
     import csv, json
     from pathlib import Path
@@ -111,12 +114,14 @@ def test_targeted_review_batch_is_pending_and_stratified():
     assert set(counts.values())=={30}
     meta=json.loads(batch.with_suffix('.json').read_text(encoding='utf-8')); assert meta['rows']==150 and meta['status']=='pending_review'
 
+@pytest.mark.private_data
 def test_feature_cache_validation_output():
     from pathlib import Path
     import json
     root=Path(__file__).parents[1]; summary=json.loads((root/'data/cache/image_features/processing_summary.json').read_text())
     assert summary['success'] >= 500 and summary['feature_records'] == summary['success'] and summary['failed'] == 0
 
+@pytest.mark.private_data
 def test_inference_accepts_pathlike_source():
     import csv
     from pathlib import Path
@@ -126,6 +131,7 @@ def test_inference_accepts_pathlike_source():
     result=InferenceService().analyse(root/row['image_path'])
     assert result['state'] in {'MODEL UNAVAILABLE','FACE NOT DETECTED'}
 
+@pytest.mark.private_data
 def test_annotation_pilot_evidence_package():
     import csv, json
     from pathlib import Path
@@ -279,3 +285,41 @@ def test_two_image_feature_comparison_independence():
     assert res['finite'] is True
     assert res['absolute_difference_mean'] > 0.0
     assert res['cosine_similarity'] < 1.0
+
+def test_synthetic_annotation_inventory_and_targeted_batch(tmp_path):
+    import csv
+    from morphguard.dataset.review import apply_review, export_approved
+    manifest = tmp_path / 'synthetic_inventory.csv'
+    fields = ['image_path', 'dataset', 'category', 'verified_label', 'review_status']
+    strata = [('MONOT', 'Gate_10'), ('MONOT', 'Gate_25'), ('MONOT', 'Morphed'), ('ONOT', 'digital'), ('ONOT', 'print-scan')]
+    rows = []
+    for ds, cat in strata:
+        for i in range(3):
+            img_name = f'{ds}_{cat}_{i}.png'
+            (tmp_path / img_name).write_bytes(b'placeholder')
+            rows.append({'image_path': img_name, 'dataset': ds, 'category': cat, 'verified_label': '', 'review_status': 'pending_review'})
+    with manifest.open('w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+    with manifest.open(encoding='utf-8') as f:
+        loaded = list(csv.DictReader(f))
+    assert len(loaded) == 15
+    assert {r['review_status'] for r in loaded} == {'pending_review'}
+    apply_review(manifest, 'MONOT_Morphed_0.png', {'review_status': 'approved', 'verified_class': 'MORPHED', 'evidence_source': 'synthetic audit', 'identity_verified': True, 'pair_verified': True, 'review_notes': 'ok'}, 'ci')
+    out = tmp_path / 'approved.csv'
+    assert export_approved(manifest, out) == 1
+
+def test_model_registry_schema_and_21_models():
+    import json
+    root = Path(__file__).parents[1]
+    reg = json.loads((root / 'models' / 'metadata' / 'model_registry.json').read_text(encoding='utf-8'))
+    models = reg.get('models', [])
+    assert len(models) == 21
+    names = {m['model_name'] for m in models}
+    assert len(names) == 21
+    for m in models:
+        assert m.get('framework') in {'scikit-learn', 'PyTorch'}
+        assert m.get('calibrated_threshold') is not None
+        assert len(m.get('artifact_sha256', '')) == 64
+        assert 'metrics' in m and 'accuracy' in m['metrics']

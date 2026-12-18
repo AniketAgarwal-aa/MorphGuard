@@ -1,7 +1,7 @@
 # MorphGuard V3.2 — Final Project Completion Report
 
 **Completion Status:** `PARTIALLY COMPLETE`  
-**Date:** 2026-12-11  
+**Date:** 2026-12-18  
 **Repository:** [AniketAgarwal-aa/MorphGuard](https://github.com/AniketAgarwal-aa/MorphGuard) (`master`)  
 **Preserved Release Tag:** `v3.2` (`c17561db41dae9d5f154c4c8093bfcf2b64f6b16`)  
 **Hugging Face Model Hub:** [AniketAgarwal-aa/MorphGuard-Models](https://huggingface.co/AniketAgarwal-aa/MorphGuard-Models) (**PUBLIC**, revision `ca3e7399924818e118b464d145b06b95a9e7e898`)  
@@ -51,10 +51,10 @@ All **21 trained models** (14 scikit-learn classical/ensemble + 7 PyTorch CNNs) 
 
 | Check | Scope | Result |
 | :--- | :--- | :--- |
-| **PyTest Suite (Local Full)** | `tests/test_core.py`, `tests/test_parity_regression.py` | **34/34 PASSED** (includes 5 `@pytest.mark.private_data` tests) |
+| **PyTest Suite (Local Full)** | `tests/test_core.py`, `tests/test_parity_regression.py` | **34/34 PASSED** (re-verified 2026-12-18 after final UI edits) |
 | **PyTest Suite (Public CI)** | `tests/test_core.py -m "not private_data"` | **26 passed, 5 deselected** |
-| **GitHub Actions CI (`48550790368`)** | [Run 48550790368](https://github.com/AniketAgarwal-aa/MorphGuard/actions/runs/48550790368) (`5cdd1de`) | **verify (3.10): SUCCESS** · **verify (3.12): SUCCESS** |
-| **Streamlit Runtime (`AppTest`)** | `app/main.py` + all 9 public pages | **9/9 Pages Passed, 0 Exceptions** |
+| **GitHub Actions CI (`48831859278`)** | [Run 48831859278](https://github.com/AniketAgarwal-aa/MorphGuard/actions/runs/48831859278) (`e2f5c69`) | **verify (3.10): SUCCESS** · **verify (3.12): SUCCESS** |
+| **Streamlit Runtime (`AppTest` + Server)** | `app/main.py` + 14 pages + live HTTP `/_stcore/health` | **14/14 Pages Passed; Live HTTP 200 `ok`** |
 | **Page Syntax & Edge-Case Suite** | `scripts/run_acceptance_tests.py` | **14/14 Pages Compiled OK; Failure Paths Passed** |
 | **Production Parity Audit** | `scripts/verify_full_production_parity.py` | **21/21 Models Verified** |
 | **Hugging Face Remote Audit** | `AniketAgarwal-aa/MorphGuard-Models` | **PUBLIC, 42 remote files (21 models), SHA `ca3e7399...` verified** |
@@ -71,9 +71,10 @@ Evaluated locally via `scripts/verify_user_acceptance_images.py` (raw photos and
 - **Genuine Image B** (`3120×4160` smartphone JPEG, `blur_variance=9.47`, `suitable=False`): `combined_svm` produced `P(morph)=0.0193` (raw SVM margin `-0.5273`, `P(genuine)=0.9807`), crossing $\tau^* = 0.0051$ → **`MORPHED` (False Positive)**. Across all 21 models: 21/21 predicted `MORPHED`.
 - **AI Face-Swapped Image C** (`150×200` JPEG): `combined_svm` produced `P(morph)=0.0143` (margin `-0.5756`) → `MORPHED` (17/21 models predicted `MORPHED`, 4 predicted `GENUINE`).
 - **Root-Cause & Scope Assessment** (detailed in [MORPHGUARD_SCIENTIFIC_RELIABILITY_AND_THRESHOLD_DIAGNOSIS.md](file:///C:/Users/admin/Downloads/Code/MorphGuard/reports/MORPHGUARD_SCIENTIFIC_RELIABILITY_AND_THRESHOLD_DIAGNOSIS.md)):
-  1. **No Software/Calibration Bug:** `combined_svm` class ordering `[0, 1]`, feature extraction, and $\tau^*=0.0051$ match the canonical 285-sample benchmark (`96.49%`). Validation analysis (`n=321`) confirms `combined_svm` Platt-scaled probabilities are compressed (`Genuine p90 = 0.0144`, `Morphed median = 0.0237`), so minimizing ACER at $\tau^*=0.0051$ already incurs a `21.05%` validation BPCER (`12.28%` test BPCER). Controlled degradation on 15 genuine test portraits confirms `150×200` + JPEG Q60 doubles median `P(morph)` (`0.0012` → `0.0025`) and triples false positives (`1` → `3`).
-  2. **Face-Swap Scope:** AI face-swapping is a distinct manipulation family outside the validated MONOT/ONOT morph-detection training scope; morph-detector outputs on face-swapped inputs do not constitute validated face-swap detection.
-  3. **UI Alignment:** Removed the unvalidated `'FLAGGED / QUALITY DEGRADED'` third label in `app/pages/1_Face_Morph_Analysis.py` so the displayed verdict strictly matches `InferenceService` (`GENUINE` / `MORPHED`), with quality warnings shown separately.
+  1. **No Software/Calibration Bug:** `combined_svm` class ordering `[0, 1]`, Platt scaling (`probA_ = -6.2829`, `probB_ = -0.6331`), feature extraction, and $\tau^*=0.0051$ match the canonical 285-sample benchmark (`96.49%`). Validation analysis (`n=321`) confirms `combined_svm` raw SVM margins are negative for both classes (`genuine median = -0.9411`, `morphed median = -0.4949`), compressing `P(morph)` (`Genuine p90 = 0.0144`, `Morphed median = 0.0237`), so minimizing ACER at $\tau^*=0.0051$ incurs a `21.05%` validation BPCER (`11.32%`–`12.28%` test BPCER).
+  2. **285-Sample Domain-Harness & Texture Confound:** On standardized `MONOT` test images, genuine sharpness (`median blur_variance = 303.51`) far exceeds morphed sharpness (`85.75`). Under `150×200 + JPEG Q60` or `Gaussian Blur k=9`, face-detection failure stays low (`0.7%–1.8%`), while genuine false positives (`BPCER`) jump from `11.32%` to **`25.00%`** and **`21.82%`**, respectively.
+  3. **Candidate `v4` Experiment (Not Promoted):** A separately versioned `combined_svm_domain_aug_v4` (`models/candidates/`, trained only on the 591-sample `train` split with 4× domain augmentation) reduced degraded-domain test BPCER (`25.00%` → `15.38%` on `150×200 + Q60`, `21.82%` → `14.55%` on `Gaussian Blur k=9`), but still misclassified real-world casual genuine acceptance inputs due to missing independent casual-portrait training data. Canonical 21 checkpoints remain preserved.
+  4. **Face-Swap Scope & UI Alignment:** AI face-swapping is outside the validated MONOT/ONOT morph-detection scope. `app/pages/1_Face_Morph_Analysis.py` and `app/pages/7_Limitations_And_Info.py` now honestly label score types (Platt-scaled / softmax / tree scores) and calibration/scope limitations.
 
 ---
 

@@ -1,0 +1,297 @@
+{
+  "model": "combined_svm",
+  "classes_": [
+    0,
+    1
+  ],
+  "platt_probA": -6.282913542801872,
+  "platt_probB": -0.6331351182882634,
+  "validation_summary": {
+    "n_total": 321,
+    "n_genuine": 57,
+    "n_morphed": 264,
+    "roc_auc": 0.9144,
+    "genuine_score_quantiles": {
+      "min": 0.000262,
+      "median": 0.001436,
+      "p90": 0.01437,
+      "max": 0.033537
+    },
+    "morphed_score_quantiles": {
+      "min": 0.002264,
+      "p10": 0.005607,
+      "median": 0.023738,
+      "max": 0.769152
+    },
+    "genuine_margin_median": -0.9411,
+    "morphed_margin_median": -0.4949,
+    "operating_points": {
+      "canonical_min_acer": {
+        "threshold": 0.0051,
+        "accuracy": 0.9128,
+        "apcer": 0.0606,
+        "apcer_ci95": [
+          0.0376,
+          0.0962
+        ],
+        "bpcer": 0.2105,
+        "bpcer_ci95": [
+          0.1247,
+          0.3329
+        ],
+        "acer": 0.1356,
+        "tp": 248,
+        "fp": 12,
+        "tn": 45,
+        "fn": 16
+      },
+      "youden_j": {
+        "threshold": 0.005053,
+        "accuracy": 0.9159,
+        "apcer": 0.0568,
+        "apcer_ci95": [
+          0.0347,
+          0.0916
+        ],
+        "bpcer": 0.2105,
+        "bpcer_ci95": [
+          0.1247,
+          0.3329
+        ],
+        "acer": 0.1337,
+        "tp": 249,
+        "fp": 12,
+        "tn": 45,
+        "fn": 15
+      },
+      "eer": {
+        "threshold": 0.006831,
+        "accuracy": 0.8162,
+        "apcer": 0.1856,
+        "apcer_ci95": [
+          0.1433,
+          0.2369
+        ],
+        "bpcer": 0.1754,
+        "bpcer_ci95": [
+          0.0982,
+          0.2937
+        ],
+        "acer": 0.1805,
+        "tp": 215,
+        "fp": 10,
+        "tn": 47,
+        "fn": 49
+      },
+      "target_bpcer_10pct": {
+        "threshold": 0.016444,
+        "accuracy": 0.595,
+        "apcer": 0.4735,
+        "apcer_ci95": [
+          0.4141,
+          0.5337
+        ],
+        "bpcer": 0.0877,
+        "bpcer_ci95": [
+          0.0381,
+          0.1895
+        ],
+        "acer": 0.2806,
+        "tp": 139,
+        "fp": 5,
+        "tn": 52,
+        "fn": 125
+      },
+      "target_bpcer_5pct": {
+        "threshold": 0.025927,
+        "accuracy": 0.5826,
+        "apcer": 0.5,
+        "apcer_ci95": [
+          0.4401,
+          0.5599
+        ],
+        "bpcer": 0.0351,
+        "bpcer_ci95": [
+          0.0097,
+          0.1192
+        ],
+        "acer": 0.2675,
+        "tp": 132,
+        "fp": 2,
+        "tn": 55,
+        "fn": 132
+      },
+      "default_0_50": {
+        "threshold": 0.5,
+        "accuracy": 0.243,
+        "apcer": 0.9205,
+        "apcer_ci95": [
+          0.8815,
+          0.9474
+        ],
+        "bpcer": 0.0,
+        "bpcer_ci95": [
+          0.0,
+          0.0631
+        ],
+        "acer": 0.4602,
+        "tp": 21,
+        "fp": 0,
+        "tn": 57,
+        "fn": 243
+      }
+    }
+  },
+  "test_domain_harness": {
+    "standardized_original": {
+      "n_total": 285,
+      "n_detected": 281,
+      "face_detection_failure_rate": 0.014,
+      "face_detection_failures": {
+        "genuine": 4,
+        "morphed": 0
+      },
+      "roc_auc_detected": 0.9906,
+      "mean_runtime_ms": 230.78,
+      "median_blur_genuine": 303.51,
+      "median_blur_morphed": 85.75,
+      "threshold": 0.0051,
+      "accuracy": 0.9644,
+      "apcer": 0.0175,
+      "apcer_ci95": [
+        0.0068,
+        0.0442
+      ],
+      "bpcer": 0.1132,
+      "bpcer_ci95": [
+        0.0529,
+        0.2258
+      ],
+      "acer": 0.0654,
+      "tp": 224,
+      "fp": 6,
+      "tn": 47,
+      "fn": 4
+    },
+    "jpeg_q60": {
+      "n_total": 285,
+      "n_detected": 282,
+      "face_detection_failure_rate": 0.0105,
+      "face_detection_failures": {
+        "genuine": 3,
+        "morphed": 0
+      },
+      "roc_auc_detected": 0.99,
+      "mean_runtime_ms": 224.08,
+      "median_blur_genuine": 252.56,
+      "median_blur_morphed": 80.79,
+      "threshold": 0.0051,
+      "accuracy": 0.9574,
+      "apcer": 0.0175,
+      "apcer_ci95": [
+        0.0068,
+        0.0442
+      ],
+      "bpcer": 0.1481,
+      "bpcer_ci95": [
+        0.077,
+        0.266
+      ],
+      "acer": 0.0828,
+      "tp": 224,
+      "fp": 8,
+      "tn": 46,
+      "fn": 4
+    },
+    "resize_150x200_q60": {
+      "n_total": 285,
+      "n_detected": 280,
+      "face_detection_failure_rate": 0.0175,
+      "face_detection_failures": {
+        "genuine": 5,
+        "morphed": 0
+      },
+      "roc_auc_detected": 0.9717,
+      "mean_runtime_ms": 90.48,
+      "median_blur_genuine": 591.96,
+      "median_blur_morphed": 401.92,
+      "threshold": 0.0051,
+      "accuracy": 0.9536,
+      "apcer": 0.0,
+      "apcer_ci95": [
+        0.0,
+        0.0166
+      ],
+      "bpcer": 0.25,
+      "bpcer_ci95": [
+        0.1523,
+        0.3821
+      ],
+      "acer": 0.125,
+      "tp": 228,
+      "fp": 13,
+      "tn": 39,
+      "fn": 0
+    },
+    "gaussian_blur_k9": {
+      "n_total": 285,
+      "n_detected": 283,
+      "face_detection_failure_rate": 0.007,
+      "face_detection_failures": {
+        "genuine": 2,
+        "morphed": 0
+      },
+      "roc_auc_detected": 0.9725,
+      "mean_runtime_ms": 277.0,
+      "median_blur_genuine": 12.53,
+      "median_blur_morphed": 7.85,
+      "threshold": 0.0051,
+      "accuracy": 0.9541,
+      "apcer": 0.0044,
+      "apcer_ci95": [
+        0.0008,
+        0.0244
+      ],
+      "bpcer": 0.2182,
+      "bpcer_ci95": [
+        0.1295,
+        0.3437
+      ],
+      "acer": 0.1113,
+      "tp": 227,
+      "fp": 12,
+      "tn": 43,
+      "fn": 1
+    },
+    "illumination_dim": {
+      "n_total": 285,
+      "n_detected": 281,
+      "face_detection_failure_rate": 0.014,
+      "face_detection_failures": {
+        "genuine": 4,
+        "morphed": 0
+      },
+      "roc_auc_detected": 0.9882,
+      "mean_runtime_ms": 214.54,
+      "median_blur_genuine": 122.75,
+      "median_blur_morphed": 36.64,
+      "threshold": 0.0051,
+      "accuracy": 0.9609,
+      "apcer": 0.0132,
+      "apcer_ci95": [
+        0.0045,
+        0.038
+      ],
+      "bpcer": 0.1509,
+      "bpcer_ci95": [
+        0.0785,
+        0.2705
+      ],
+      "acer": 0.0821,
+      "tp": 225,
+      "fp": 8,
+      "tn": 45,
+      "fn": 3
+    }
+  }
+}

@@ -366,7 +366,7 @@ with tab_single:
                   </p>
                   
                   <div style="font-size:.78rem;opacity:.75;margin-top:.5rem;border-top:1px solid rgba(255,255,255,0.1);padding-top:.4rem">
-                    <b>Probability vs. Confidence Notice:</b> The value <code>{score:.4f}</code> represents the model's calibrated continuous probability score P(morphed) under ISO/IEC 30107-3 methodology. It is directly compared against the validation-calibrated decision threshold τ* = {applied_thresh:.4f} without artificial uncertainty bands.
+                    <b>Score Type & Calibration Notice:</b> <code>{score:.4f}</code> is the model's continuous attack-class score (Platt-scaled SVM probability for SVC models, softmax score for CNNs, or class-proportion score for trees/ensembles), compared against the validation-derived threshold τ* = {applied_thresh:.4f}. Note: Platt-scaled SVM probabilities can be compressed near zero and were calibrated on standardized MONOT/ONOT passport portraits—they are not guaranteed to be calibrated probabilities on casual or heavily compressed photos.
                   </div>
                 </div>''',
                 unsafe_allow_html=True

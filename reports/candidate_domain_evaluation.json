@@ -1,0 +1,99 @@
+{
+  "candidate_name": "combined_svm_domain_aug_v4",
+  "artifact_path": "models/candidates/combined_svm_domain_aug_v4.joblib",
+  "train_samples": 2328,
+  "train_seconds": 42.15,
+  "calibrated_threshold": 0.002682,
+  "validation_acer": 0.1328,
+  "validation_auc": 0.922,
+  "test_domain_results": {
+    "original": {
+      "threshold": 0.002682,
+      "accuracy": 0.9502,
+      "apcer": 0.0439,
+      "apcer_ci95": [
+        0.024,
+        0.0788
+      ],
+      "bpcer": 0.0755,
+      "bpcer_ci95": [
+        0.0297,
+        0.1786
+      ],
+      "acer": 0.0597,
+      "tp": 218,
+      "fp": 4,
+      "tn": 49,
+      "fn": 10,
+      "roc_auc_detected": 0.9842,
+      "n_detected": 281,
+      "mean_runtime_ms": 326.14
+    },
+    "jpeg_q60": {
+      "threshold": 0.002682,
+      "accuracy": 0.9539,
+      "apcer": 0.0351,
+      "apcer_ci95": [
+        0.0179,
+        0.0677
+      ],
+      "bpcer": 0.0926,
+      "bpcer_ci95": [
+        0.0402,
+        0.1991
+      ],
+      "acer": 0.0638,
+      "tp": 220,
+      "fp": 5,
+      "tn": 49,
+      "fn": 8,
+      "roc_auc_detected": 0.9809,
+      "n_detected": 282,
+      "mean_runtime_ms": 331.22
+    },
+    "resize_150x200_q60": {
+      "threshold": 0.002682,
+      "accuracy": 0.9643,
+      "apcer": 0.0088,
+      "apcer_ci95": [
+        0.0024,
+        0.0314
+      ],
+      "bpcer": 0.1538,
+      "bpcer_ci95": [
+        0.0801,
+        0.2752
+      ],
+      "acer": 0.0813,
+      "tp": 226,
+      "fp": 8,
+      "tn": 44,
+      "fn": 2,
+      "roc_auc_detected": 0.9796,
+      "n_detected": 280,
+      "mean_runtime_ms": 167.32
+    },
+    "gaussian_blur_k9": {
+      "threshold": 0.002682,
+      "accuracy": 0.947,
+      "apcer": 0.0307,
+      "apcer_ci95": [
+        0.0149,
+        0.062
+      ],
+      "bpcer": 0.1455,
+      "bpcer_ci95": [
+        0.0756,
+        0.2616
+      ],
+      "acer": 0.0881,
+      "tp": 221,
+      "fp": 8,
+      "tn": 47,
+      "fn": 7,
+      "roc_auc_detected": 0.9748,
+      "n_detected": 283,
+      "mean_runtime_ms": 304.83
+    }
+  }
+}

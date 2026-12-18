@@ -17,7 +17,9 @@ st.markdown(
     '''
 **Detection Models & Domain Specificity**
 - All 21 classical, ensemble, and deep neural network models have been calibrated on independent biometric test partitions under ISO/IEC 30107-3 methodology without identity leakage.
-- Models were trained on controlled ICAO Doc 9303 / ISO/IEC 19794-5 passport portrait conditions. Performance on unconstrained in-the-wild photography, webcams, or casual smartphone selfies is subject to domain gap and compression noise shifts. Unconstrained inputs should be interpreted alongside quality indicators.
+- Models were trained on controlled ICAO Doc 9303 / ISO/IEC 19794-5 passport portrait conditions (`MONOT`/`ONOT`). Performance on unconstrained in-the-wild photography, webcams, blurred images, or low-resolution messaging JPEGs is subject to domain gap and compression noise shifts. Unconstrained inputs should be interpreted alongside quality indicators.
+- **Score Calibration:** Platt-scaled SVM probabilities and CNN softmax scores are calibrated on standardized `MONOT`/`ONOT` validation splits and are not guaranteed to be calibrated probabilities on casual or degraded photos.
+- **AI Face-Swapping Outside Scope:** The 21 models are facial morph attack detectors trained exclusively on `MONOT`/`ONOT`. They are **not** validated AI face-swap or general deepfake detectors.
 
 **Dataset confounds**
 - MONOT and ONOT images differ in acquisition device, compression pipeline and

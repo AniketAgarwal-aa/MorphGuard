@@ -9,6 +9,8 @@ data/manifests/reviewed_label_manifest.csv
 data/manifests/targeted_review_batch.*
 data/review_pilot/
 data/test_exports/
+data/external/
+models/candidates/
 models/checkpoints/
 models/trained/
 models/saved/
@@ -20,6 +22,7 @@ models/cache/
 __pycache__/
 *.py[cod]
 .venv/
+.venv_browser/
 venv/
 .env
 .pytest_cache/

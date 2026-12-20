@@ -1,7 +1,7 @@
 # MorphGuard V3.2 — Final Project Completion Report
 
 **Completion Status:** `PARTIALLY COMPLETE`  
-**Date:** 2026-12-18  
+**Date:** 2026-12-20  
 **Repository:** [AniketAgarwal-aa/MorphGuard](https://github.com/AniketAgarwal-aa/MorphGuard) (`master`)  
 **Preserved Release Tag:** `v3.2` (`c17561db41dae9d5f154c4c8093bfcf2b64f6b16`)  
 **Hugging Face Model Hub:** [AniketAgarwal-aa/MorphGuard-Models](https://huggingface.co/AniketAgarwal-aa/MorphGuard-Models) (**PUBLIC**, revision `ca3e7399924818e118b464d145b06b95a9e7e898`)  
@@ -51,10 +51,10 @@ All **21 trained models** (14 scikit-learn classical/ensemble + 7 PyTorch CNNs) 
 
 | Check | Scope | Result |
 | :--- | :--- | :--- |
-| **PyTest Suite (Local Full)** | `tests/test_core.py`, `tests/test_parity_regression.py` | **34/34 PASSED** (re-verified 2026-12-18 after final UI edits) |
-| **PyTest Suite (Public CI)** | `tests/test_core.py -m "not private_data"` | **26 passed, 5 deselected** |
-| **GitHub Actions CI (`48831859278`)** | [Run 48831859278](https://github.com/AniketAgarwal-aa/MorphGuard/actions/runs/48831859278) (`e2f5c69`) | **verify (3.10): SUCCESS** · **verify (3.12): SUCCESS** |
-| **Streamlit Runtime (`AppTest` + Server)** | `app/main.py` + 14 pages + live HTTP `/_stcore/health` | **14/14 Pages Passed; Live HTTP 200 `ok`** |
+| **PyTest Suite (Local Full)** | `tests/test_core.py`, `tests/test_parity_regression.py` | **35/35 PASSED** (includes V4 AFFNet architecture & adapter tests) |
+| **PyTest Suite (Public CI)** | `tests/test_core.py -m "not private_data"` | **30 passed, 5 deselected** |
+| **GitHub Actions CI (`50373981668`)** | [Run 50373981668](https://github.com/AniketAgarwal-aa/MorphGuard/actions/runs/50373981668) (`d2bd9e2`) | **verify (3.10): SUCCESS** · **verify (3.12): SUCCESS** |
+| **Real Browser Acceptance (Playwright Chrome)** | `scripts/run_browser_acceptance.py` (Local + `https://morphguard.streamlit.app/`) | **BOTH PASSED:** 9/9 sidebar pages, synthetic upload & inference, mobile `375×812` layout, `errors: []` |
 | **Page Syntax & Edge-Case Suite** | `scripts/run_acceptance_tests.py` | **14/14 Pages Compiled OK; Failure Paths Passed** |
 | **Production Parity Audit** | `scripts/verify_full_production_parity.py` | **21/21 Models Verified** |
 | **Hugging Face Remote Audit** | `AniketAgarwal-aa/MorphGuard-Models` | **PUBLIC, 42 remote files (21 models), SHA `ca3e7399...` verified** |
@@ -75,6 +75,25 @@ Evaluated locally via `scripts/verify_user_acceptance_images.py` (raw photos and
   2. **285-Sample Domain-Harness & Texture Confound:** On standardized `MONOT` test images, genuine sharpness (`median blur_variance = 303.51`) far exceeds morphed sharpness (`85.75`). Under `150×200 + JPEG Q60` or `Gaussian Blur k=9`, face-detection failure stays low (`0.7%–1.8%`), while genuine false positives (`BPCER`) jump from `11.32%` to **`25.00%`** and **`21.82%`**, respectively.
   3. **Candidate `v4` Experiment (Not Promoted):** A separately versioned `combined_svm_domain_aug_v4` (`models/candidates/`, trained only on the 591-sample `train` split with 4× domain augmentation) reduced degraded-domain test BPCER (`25.00%` → `15.38%` on `150×200 + Q60`, `21.82%` → `14.55%` on `Gaussian Blur k=9`), but still misclassified real-world casual genuine acceptance inputs due to missing independent casual-portrait training data. Canonical 21 checkpoints remain preserved.
   4. **Face-Swap Scope & UI Alignment:** AI face-swapping is outside the validated MONOT/ONOT morph-detection scope. `app/pages/1_Face_Morph_Analysis.py` and `app/pages/7_Limitations_And_Info.py` now honestly label score types (Platt-scaled / softmax / tree scores) and calibration/scope limitations.
+
+---
+
+## 4B. V4 Multi-Domain Dataset Acquisition, AFFNet Architecture & Separate Face-Swap Research
+
+- **Authorized External Datasets Acquired (`data/external/`, Git-ignored):**
+  - `bitmind/lfw`: **1,500** genuine in-the-wild portraits (`188 MB` parquet, subject-disjoint splits).
+  - `gaunernst/ffhq-1024-wds`: **1,000** genuine casual portraits (`CC-BY-NC-SA-4.0`).
+  - `OpenRL/DeepFakeFace` (`insight.zip`): **1,500** InsightFace AI face-swapped portraits (`OpenRAIL`).
+  - Unified subject-disjoint corpus (`scripts/build_multidomain_manifest.py`): **5,197** records (`0` subject overlaps across `train`/`validation`/`test`), **4,669** face crops extracted via `AdaptiveFacePreprocessor`.
+- **AFFNet (Adaptive Face Forensics Network, `src/morphguard/models/affnet.py`):**
+  - Combines MobileNetV3-Small RGB + 2D FFT/High-Pass Frequency + Instance-Normalized SRM/Gradient Texture + Quality-Conditioned Gating (`reports/affnet_ablation_results.json`, `reports/cross_domain_evaluation.json`).
+  - **`affnet_full_v4` (`τ* = 0.0314`, `55.8 ms/crop` CPU):** Achieves **`ACER = 0.0278` (`ROC-AUC = 0.9934`, `APCER = 0.00%`, `BPCER = 5.56%`)** on `MONOT` standardized test, **`ACER = 0.0351` (`AUC = 0.9972`)** on `Gaussian Blur k=9`, and **`BPCER = 1.13%` (`4/353`)** on fresh untouched `FFHQ + LFW` casual genuine portraits (down from `22.95%` for canonical `combined_svm` and `14.73%` for `v4` SVM).
+  - **Ablation Proof:** Removing quality gating (`affnet_full_noq_v4`) degrades `MONOT ACER` to `0.2130` and `Casual BPCER` to `20.11%`.
+  - **Three-Image Acceptance (`affnet_full_v4`):** **Genuine A -> `GENUINE` (`P=0.0231 < 0.0314`, PASS)**; **Genuine B (`blur=9.47`, `quality_ok=False`) -> `MORPHED` (`P=0.0434 >= 0.0314`, FAIL)**; **Face-Swap C -> `MORPHED` (`P=0.0667`, out-of-scope)**.
+- **Separate AI Face-Swap Detector (`affnet_faceswap_v4`, `τ* = 0.6564`):**
+  - Trained on `OpenRL/DeepFakeFace (InsightFace)` vs `FFHQ + LFW + MONOT/ONOT` genuine (`reports/faceswap_evaluation.json`).
+  - Held-out test (`n = 547`): **Accuracy `96.89%`, FPR `2.21%`, FNR `5.71%`, ACER `0.0396`, ROC-AUC `0.9957`**.
+  - On private acceptance images: **Genuine A -> `GENUINE` (`0.0431`)**, **Genuine B -> `GENUINE` (`0.0192`)**, **Face-Swap C -> `GENUINE` (`0.0206`, missed unseen web generator)** — confirming that single-generator face-swap training does not yet generalize to arbitrary commercial web face-swap tools.
 
 ---
 

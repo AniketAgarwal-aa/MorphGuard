@@ -1,0 +1,122 @@
+{
+  "total_records": 5197,
+  "subject_overlaps": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "breakdown": [
+    {
+      "dataset": "DeepFakeFace_InsightFace",
+      "domain": "ai_faceswap",
+      "label": "faceswap",
+      "split": "test",
+      "count": 219
+    },
+    {
+      "dataset": "DeepFakeFace_InsightFace",
+      "domain": "ai_faceswap",
+      "label": "faceswap",
+      "split": "train",
+      "count": 1038
+    },
+    {
+      "dataset": "DeepFakeFace_InsightFace",
+      "domain": "ai_faceswap",
+      "label": "faceswap",
+      "split": "validation",
+      "count": 243
+    },
+    {
+      "dataset": "FFHQ",
+      "domain": "casual_wild",
+      "label": "genuine",
+      "split": "test",
+      "count": 135
+    },
+    {
+      "dataset": "FFHQ",
+      "domain": "casual_wild",
+      "label": "genuine",
+      "split": "train",
+      "count": 700
+    },
+    {
+      "dataset": "FFHQ",
+      "domain": "casual_wild",
+      "label": "genuine",
+      "split": "validation",
+      "count": 165
+    },
+    {
+      "dataset": "LFW",
+      "domain": "casual_wild",
+      "label": "genuine",
+      "split": "test",
+      "count": 235
+    },
+    {
+      "dataset": "LFW",
+      "domain": "casual_wild",
+      "label": "genuine",
+      "split": "train",
+      "count": 1050
+    },
+    {
+      "dataset": "LFW",
+      "domain": "casual_wild",
+      "label": "genuine",
+      "split": "validation",
+      "count": 215
+    },
+    {
+      "dataset": "MONOT",
+      "domain": "standardized_passport",
+      "label": "genuine",
+      "split": "test",
+      "count": 57
+    },
+    {
+      "dataset": "MONOT",
+      "domain": "standardized_passport",
+      "label": "genuine",
+      "split": "train",
+      "count": 159
+    },
+    {
+      "dataset": "MONOT",
+      "domain": "standardized_passport",
+      "label": "genuine",
+      "split": "validation",
+      "count": 57
+    },
+    {
+      "dataset": "MONOT",
+      "domain": "standardized_passport",
+      "label": "morphed",
+      "split": "test",
+      "count": 228
+    },
+    {
+      "dataset": "MONOT",
+      "domain": "standardized_passport",
+      "label": "morphed",
+      "split": "train",
+      "count": 408
+    },
+    {
+      "dataset": "MONOT",
+      "domain": "standardized_passport",
+      "label": "morphed",
+      "split": "validation",
+      "count": 264
+    },
+    {
+      "dataset": "ONOT",
+      "domain": "standardized_passport",
+      "label": "genuine",
+      "split": "train",
+      "count": 24
+    }
+  ]
+}

@@ -9,7 +9,7 @@ ROOT = Path(__file__).parents[2]
 sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT))
 
-from morphguard.inference import InferenceService, load_joblib_model, load_pytorch_model, compare_vectors
+from morphguard.inference import InferenceService, load_joblib_model, load_pytorch_model, load_affnet_model, compare_vectors
 from morphguard.preprocessing import FacePreprocessor
 from morphguard.feature_extraction import extract_features
 from app.components import (
@@ -24,6 +24,11 @@ def load_pipeline_model(name: str):
     """Load model with proper feature adapter or deep PyTorch adapter and calibrated threshold."""
     if not name or name == 'No approved model available':
         return None
+    if name.startswith('[Experimental V4] '):
+        cand_file = name.replace('[Experimental V4] ', '', 1)
+        cand_path = ROOT / 'models' / 'candidates' / cand_file
+        head = 'faceswap' if 'faceswap' in cand_file else 'morph'
+        return load_affnet_model(cand_path, head=head)
     stem = Path(name).stem
     meta_path = ROOT / 'models' / 'metadata' / f"{stem}.json"
     thresh = 0.5
@@ -121,6 +126,11 @@ with st.sidebar:
     for m in sorted(available_set):
         if m not in model_options:
             model_options.append(m)
+
+    cand_dir = ROOT / 'models' / 'candidates'
+    for cand_name in ['affnet_full_v4.pt', 'affnet_faceswap_v4.pt']:
+        if (cand_dir / cand_name).exists():
+            model_options.append(f'[Experimental V4] {cand_name}')
 
     if not model_options:
         model_options = ['No approved model available']

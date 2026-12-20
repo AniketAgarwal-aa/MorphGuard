@@ -1,0 +1,350 @@
+[
+  {
+    "variant": "full",
+    "checkpoint": "models/candidates/affnet_full_v4.pt",
+    "train_seconds": 15510.27,
+    "calibrated_threshold": 0.031441,
+    "best_val_acer": 0.1142,
+    "best_val_auc": 0.9381,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.1824,
+        "val_auc": 0.8968,
+        "val_acer": 0.143,
+        "val_apcer": 0.0189,
+        "val_bpcer": 0.267,
+        "val_threshold": 0.0799
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.122,
+        "val_auc": 0.9381,
+        "val_acer": 0.1358,
+        "val_apcer": 0.0795,
+        "val_bpcer": 0.192,
+        "val_threshold": 0.0295
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.1231,
+        "val_auc": 0.9219,
+        "val_acer": 0.1142,
+        "val_apcer": 0.1932,
+        "val_bpcer": 0.0351,
+        "val_threshold": 0.0314
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.119,
+        "val_auc": 0.7723,
+        "val_acer": 0.1888,
+        "val_apcer": 0.3144,
+        "val_bpcer": 0.0632,
+        "val_threshold": 0.0256
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.1184,
+        "val_auc": 0.8187,
+        "val_acer": 0.1459,
+        "val_apcer": 0.2614,
+        "val_bpcer": 0.0304,
+        "val_threshold": 0.0276
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.1224,
+        "val_auc": 0.8768,
+        "val_acer": 0.1397,
+        "val_apcer": 0.2348,
+        "val_bpcer": 0.0445,
+        "val_threshold": 0.0278
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.1187,
+        "val_auc": 0.815,
+        "val_acer": 0.1744,
+        "val_apcer": 0.2879,
+        "val_bpcer": 0.0609,
+        "val_threshold": 0.0268
+      }
+    ]
+  },
+  {
+    "variant": "full_noq",
+    "checkpoint": "models/candidates/affnet_full_noq_v4.pt",
+    "train_seconds": 4267.52,
+    "calibrated_threshold": 0.033915,
+    "best_val_acer": 0.1306,
+    "best_val_auc": 0.931,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.1809,
+        "val_auc": 0.886,
+        "val_acer": 0.1491,
+        "val_apcer": 0.0265,
+        "val_bpcer": 0.2717,
+        "val_threshold": 0.0958
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1244,
+        "val_auc": 0.931,
+        "val_acer": 0.1306,
+        "val_apcer": 0.0341,
+        "val_bpcer": 0.2272,
+        "val_threshold": 0.0339
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.1228,
+        "val_auc": 0.8522,
+        "val_acer": 0.1346,
+        "val_apcer": 0.2576,
+        "val_bpcer": 0.0117,
+        "val_threshold": 0.0298
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.1187,
+        "val_auc": 0.8063,
+        "val_acer": 0.1632,
+        "val_apcer": 0.303,
+        "val_bpcer": 0.0234,
+        "val_threshold": 0.0273
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.1182,
+        "val_auc": 0.8025,
+        "val_acer": 0.1663,
+        "val_apcer": 0.3068,
+        "val_bpcer": 0.0258,
+        "val_threshold": 0.0277
+      }
+    ]
+  },
+  {
+    "variant": "rgb_only",
+    "checkpoint": "models/candidates/affnet_rgb_only_v4.pt",
+    "train_seconds": 844.48,
+    "calibrated_threshold": 0.11462,
+    "best_val_acer": 0.1276,
+    "best_val_auc": 0.9073,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.1679,
+        "val_auc": 0.9046,
+        "val_acer": 0.1276,
+        "val_apcer": 0.0303,
+        "val_bpcer": 0.2248,
+        "val_threshold": 0.1146
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1227,
+        "val_auc": 0.9073,
+        "val_acer": 0.1593,
+        "val_apcer": 0.178,
+        "val_bpcer": 0.1405,
+        "val_threshold": 0.0286
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.1211,
+        "val_auc": 0.803,
+        "val_acer": 0.1458,
+        "val_apcer": 0.2424,
+        "val_bpcer": 0.0492,
+        "val_threshold": 0.0311
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.1184,
+        "val_auc": 0.7955,
+        "val_acer": 0.1673,
+        "val_apcer": 0.2689,
+        "val_bpcer": 0.0656,
+        "val_threshold": 0.0267
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.1182,
+        "val_auc": 0.7819,
+        "val_acer": 0.198,
+        "val_apcer": 0.3258,
+        "val_bpcer": 0.0703,
+        "val_threshold": 0.0273
+      }
+    ]
+  },
+  {
+    "variant": "freq_only",
+    "checkpoint": "models/candidates/affnet_freq_only_v4.pt",
+    "train_seconds": 1391.54,
+    "calibrated_threshold": 0.04939,
+    "best_val_acer": 0.0908,
+    "best_val_auc": 0.9521,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.3312,
+        "val_auc": 0.9308,
+        "val_acer": 0.1387,
+        "val_apcer": 0.1439,
+        "val_bpcer": 0.1335,
+        "val_threshold": 0.1652
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.2244,
+        "val_auc": 0.8664,
+        "val_acer": 0.2002,
+        "val_apcer": 0.1591,
+        "val_bpcer": 0.2412,
+        "val_threshold": 0.0249
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.2004,
+        "val_auc": 0.8864,
+        "val_acer": 0.2113,
+        "val_apcer": 0.1932,
+        "val_bpcer": 0.2295,
+        "val_threshold": 0.0289
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.1785,
+        "val_auc": 0.9494,
+        "val_acer": 0.103,
+        "val_apcer": 0.0795,
+        "val_bpcer": 0.1265,
+        "val_threshold": 0.0472
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.1646,
+        "val_auc": 0.9521,
+        "val_acer": 0.0908,
+        "val_apcer": 0.0341,
+        "val_bpcer": 0.1475,
+        "val_threshold": 0.0494
+      }
+    ]
+  },
+  {
+    "variant": "tex_only",
+    "checkpoint": "models/candidates/affnet_tex_only_v4.pt",
+    "train_seconds": 2373.66,
+    "calibrated_threshold": 0.535861,
+    "best_val_acer": 0.0581,
+    "best_val_auc": 0.969,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.251,
+        "val_auc": 0.9408,
+        "val_acer": 0.0949,
+        "val_apcer": 0.0189,
+        "val_bpcer": 0.171,
+        "val_threshold": 0.0635
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1819,
+        "val_auc": 0.9652,
+        "val_acer": 0.0581,
+        "val_apcer": 0.0038,
+        "val_bpcer": 0.1124,
+        "val_threshold": 0.5359
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.1585,
+        "val_auc": 0.969,
+        "val_acer": 0.0704,
+        "val_apcer": 0.0189,
+        "val_bpcer": 0.1218,
+        "val_threshold": 0.1757
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.1355,
+        "val_auc": 0.9464,
+        "val_acer": 0.1101,
+        "val_apcer": 0.0985,
+        "val_bpcer": 0.1218,
+        "val_threshold": 0.0258
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.1294,
+        "val_auc": 0.9658,
+        "val_acer": 0.0652,
+        "val_apcer": 0.0227,
+        "val_bpcer": 0.1077,
+        "val_threshold": 0.0372
+      }
+    ]
+  },
+  {
+    "variant": "rgb_freq",
+    "checkpoint": "models/candidates/affnet_rgb_freq_v4.pt",
+    "train_seconds": 2516.17,
+    "calibrated_threshold": 0.02826,
+    "best_val_acer": 0.055,
+    "best_val_auc": 0.9821,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.1759,
+        "val_auc": 0.9035,
+        "val_acer": 0.1205,
+        "val_apcer": 0.0303,
+        "val_bpcer": 0.2108,
+        "val_threshold": 0.0563
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1216,
+        "val_auc": 0.9395,
+        "val_acer": 0.0969,
+        "val_apcer": 0.0417,
+        "val_bpcer": 0.1522,
+        "val_threshold": 0.0287
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.122,
+        "val_auc": 0.9821,
+        "val_acer": 0.055,
+        "val_apcer": 0.0303,
+        "val_bpcer": 0.0796,
+        "val_threshold": 0.0283
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.1193,
+        "val_auc": 0.9633,
+        "val_acer": 0.0948,
+        "val_apcer": 0.1288,
+        "val_bpcer": 0.0609,
+        "val_threshold": 0.0264
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.1185,
+        "val_auc": 0.9035,
+        "val_acer": 0.1479,
+        "val_apcer": 0.2348,
+        "val_bpcer": 0.0609,
+        "val_threshold": 0.0268
+      }
+    ]
+  }
+]

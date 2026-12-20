@@ -1,0 +1,40 @@
+{
+  "local": {
+    "url": "http://127.0.0.1:8599",
+    "loaded": true,
+    "pages_checked": [
+      "\ud83c\udfe0\nExecutive Dashboard",
+      "\ud83d\udd0d\nFace Morph Analysis",
+      "\ud83d\udcca\nModel Benchmark",
+      "\ud83d\udd2c\nModel Insights",
+      "\ud83d\udcc1\nDataset Explorer",
+      "\ud83d\udcd0\nDetection Methodology",
+      "\u2139\ufe0f\nAbout MorphGuard",
+      "\u2699\ufe0f\nSystem Architecture",
+      "\ud83d\udee1\ufe0f\nLimitations & Privacy"
+    ],
+    "upload_inference_ok": true,
+    "download_ok": false,
+    "mobile_ok": true,
+    "errors": []
+  },
+  "hosted": {
+    "url": "https://morphguard.streamlit.app/",
+    "loaded": true,
+    "pages_checked": [
+      "\ud83c\udfe0\nExecutive Dashboard",
+      "\ud83d\udd0d\nFace Morph Analysis",
+      "\ud83d\udcca\nModel Benchmark",
+      "\ud83d\udd2c\nModel Insights",
+      "\ud83d\udcc1\nDataset Explorer",
+      "\ud83d\udcd0\nDetection Methodology",
+      "\u2139\ufe0f\nAbout MorphGuard",
+      "\u2699\ufe0f\nSystem Architecture",
+      "\ud83d\udee1\ufe0f\nLimitations & Privacy"
+    ],
+    "upload_inference_ok": true,
+    "download_ok": false,
+    "mobile_ok": true,
+    "errors": []
+  }
+}

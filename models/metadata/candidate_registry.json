@@ -1,0 +1,28 @@
+{
+  "registry_version": "4.0-experimental",
+  "status": "EXPERIMENTAL_CANDIDATES_NOT_PRODUCTION_DEFAULT",
+  "candidates": [
+    {
+      "model_name": "affnet_full_v4",
+      "task": "morph_detection",
+      "artifact_path": "models/candidates/affnet_full_v4.pt",
+      "calibrated_threshold": 0.031441,
+      "monot_standardized_acer": 0.0278,
+      "monot_standardized_auc": 0.9934,
+      "casual_ffhq_lfw_bpcer": 0.0113,
+      "cpu_ms_per_crop": 55.79,
+      "training_datasets": ["MONOT", "ONOT", "FFHQ", "LFW"]
+    },
+    {
+      "model_name": "affnet_faceswap_v4",
+      "task": "ai_faceswap_detection",
+      "artifact_path": "models/candidates/affnet_faceswap_v4.pt",
+      "calibrated_threshold": 0.6564,
+      "heldout_test_accuracy": 0.9689,
+      "heldout_test_fpr": 0.0221,
+      "heldout_test_fnr": 0.0571,
+      "heldout_test_auc": 0.9957,
+      "training_datasets": ["OpenRL/DeepFakeFace (InsightFace)", "FFHQ", "LFW", "MONOT", "ONOT"]
+    }
+  ]
+}

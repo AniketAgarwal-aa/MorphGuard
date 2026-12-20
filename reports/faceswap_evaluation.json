@@ -1,0 +1,74 @@
+{
+  "model": "affnet_faceswap_v4",
+  "checkpoint": "models/candidates/affnet_faceswap_v4.pt",
+  "train_seconds": 10439.78,
+  "calibrated_threshold": 0.656366,
+  "test_metrics": {
+    "n": 547,
+    "accuracy": 0.9689,
+    "fpr": 0.0221,
+    "fnr": 0.0571,
+    "acer": 0.0396,
+    "roc_auc": 0.9957,
+    "tp": 132,
+    "fp": 9,
+    "tn": 398,
+    "fn": 8
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3925,
+      "val_auc": 0.9617,
+      "val_acer": 0.0858,
+      "val_fnr": 0.1176,
+      "val_fpr": 0.0539,
+      "val_threshold": 0.0319
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2932,
+      "val_auc": 0.9792,
+      "val_acer": 0.0606,
+      "val_fnr": 0.1118,
+      "val_fpr": 0.0094,
+      "val_threshold": 0.8884
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2143,
+      "val_auc": 0.9885,
+      "val_acer": 0.0405,
+      "val_fnr": 0.0529,
+      "val_fpr": 0.0281,
+      "val_threshold": 0.0692
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.206,
+      "val_auc": 0.9853,
+      "val_acer": 0.0393,
+      "val_fnr": 0.0412,
+      "val_fpr": 0.0375,
+      "val_threshold": 0.395
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.184,
+      "val_auc": 0.9891,
+      "val_acer": 0.027,
+      "val_fnr": 0.0235,
+      "val_fpr": 0.0304,
+      "val_threshold": 0.3089
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.1577,
+      "val_auc": 0.9909,
+      "val_acer": 0.0253,
+      "val_fnr": 0.0412,
+      "val_fpr": 0.0094,
+      "val_threshold": 0.6564
+    }
+  ]
+}

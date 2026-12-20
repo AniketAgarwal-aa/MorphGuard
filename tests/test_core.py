@@ -323,3 +323,23 @@ def test_model_registry_schema_and_21_models():
         assert m.get('calibrated_threshold') is not None
         assert len(m.get('artifact_sha256', '')) == 64
         assert 'metrics' in m and 'accuracy' in m['metrics']
+
+def test_affnet_v4_architecture_and_adapter(tmp_path):
+    import numpy as np
+    import torch
+    from morphguard.models import AFFNet, AFFNetConfig
+    from morphguard.inference import load_affnet_model
+    from morphguard.preprocessing.quality_assessment import compute_quality_vector
+
+    rgb = np.full((224, 224, 3), 128, dtype=np.uint8)
+    qv = compute_quality_vector(rgb, rgb)
+    assert qv.shape == (4,)
+    assert np.isfinite(qv).all()
+
+    net = AFFNet(AFFNetConfig(pretrained_backbone=False))
+    ckpt = tmp_path / 'affnet_test.pt'
+    net.save_checkpoint(ckpt, extra={'calibrated_threshold': 0.25})
+    adapter = load_affnet_model(ckpt, head='morph')
+    score = adapter.predict_score(rgb)
+    assert 0.0 <= score <= 1.0
+    assert adapter.threshold == 0.25
